@@ -343,18 +343,49 @@ Pdef(\noise).stop;
 ////////////////////////// Pmono ///////////////////////////
 
 (
-SynthDef(\mono, { |out=0, freq=200, amp=0.1, pan=0, glide=0.1, gate=1|
+// one synth that keeps sounding: a Blip and a band of noise around the same frequency
+SynthDef(\mono, { |out=0, freq=200, amp=0.1, pan=0, glide=0.1, harm=10, noise=0.2, gate=1|
 	var env = EnvGen.kr(Env.asr(0.05, 1, 0.5), gate, doneAction: 2);
-	var sig = LPF.ar(VarSaw.ar(Lag.kr(freq, glide), 0, 0.3), 3000);
+	var f = Lag.kr(freq, glide);
+	var mix = Lag.kr(noise, glide);
+	var tone = Blip.ar(f, harm);                        // harm harmonics, all equally loud
+	var band = BPF.ar(WhiteNoise.ar, f, 100 / f) * 6;   // a band 100 Hz wide
+	var sig = (tone * (1 - mix)) + (band * mix);
 	Out.ar(out, Pan2.ar(sig * env, pan, amp));
 }).add;
 )
 
+// Pbind: a new synth for every event
+Pbind(\instrument, \mono, \freq, Pexprand(60, 2000), \dur, 0.2).play;
+
+// Pmono: one synth, given a new frequency by every event
 Pmono(\mono, \freq, Pexprand(60, 2000), \dur, 0.2).play;
 
+
+////////////////////////// Pmono ///////////////////////////
+
+// the number of harmonics
+Pmono(\mono, \freq, 80, \harm, Pseq([1, 2, 4, 8, 16, 32, 64], inf), \dur, 0.5).play;
+
+// from tone to noise and back over ten seconds
+Pmono(\mono, \freq, 400, \noise, Pseg([0, 1, 0], [5, 5]), \dur, 0.1).play;
+
+// short steps with a short glide
 Pmono(\mono, \freq, Pbrown(100, 400, 20), \glide, 0.02, \dur, 0.05).play;
 
+// glides of random length between two extremes
 Pmono(\mono, \freq, Pseq([100, 3000], inf), \glide, Pwhite(0.05, 2.0), \dur, 2).play;
+
+
+////////////////////////// Pmono ///////////////////////////
+
+(
+// two synths: a low tone that wanders and a high band of noise
+Ppar([
+	Pmono(\mono, \freq, Pbrown(50, 70, 2), \harm, 40, \noise, 0, \dur, 0.5, \pan, -0.5),
+	Pmono(\mono, \freq, Pexprand(2000, 5000), \noise, 1, \glide, 1, \dur, 1, \pan, 0.5)
+]).play;
+)
 
 
 ////////////////////////// States and Conditions ///////////////////////////
@@ -392,25 +423,6 @@ Pbind(\instrument, \pluck,
 )
 
 
-////////////////////////// Reading a Collection ///////////////////////////
-
-(
-~high = Env([0.26, 0.51, 0.9], [0.5, 0.5]);
-~low = Env([0.25, 0.49, 0.01], [0.5, 0.5]);
-~collection = Array.series(16, 40, 2.5);
-)
-
-(
-Pbind(\instrument, \blip,
-	\high, Pn(Penv(~high.levels, ~high.times * 2)),
-	\low, Pn(Penv(~low.levels, ~low.times * 2)),
-	\midinote, Pfunc { |event|
-		~collection[((~collection.size - 1) * rrand(event[\low], event[\high])).round] },
-	\dur, Pn(Pshuf([1/16, 1/8, 1/32]))
-).play(TempoClock(90/60))
-)
-
-
 ////////////////////////// Chords ///////////////////////////
 
 (
@@ -443,7 +455,7 @@ Pbind(\instrument, \drone,
 
 Pseq([~up, ~down]).play;
 
-Ptpar([0.0, ~up, 0.0, ~down, 0.5, ~up, 0.5, ~down, 1.0, ~up, 1.0, ~down]).play;
+Ppar([~up, ~down]).play;
 
 (
 // a walk inside a series: each step is random
@@ -679,17 +691,12 @@ Pbindef(\live).stop;
 ////////////////////////// Form ///////////////////////////
 
 (
+// three sections: a cloud, a drone under noise bands, falling glissandi
 Pspawner({ |sp|
-	sp.par(Pbind(\instrument, \drone, \freq, [41, 61.3], \sus, 24, \dur, Pn(24, 1), \amp, 0.05));
-	sp.seq(Pfindur(6, Pbind(\instrument, \pluck,                         // group
-		\freq, Pdup(Pwhite(2, 5), Prand([311, 347, 529, 803], inf)), \dur, 0.1)));
-	sp.par(Pfindur(12, Pbind(\instrument, \breath, \freq, Pexprand(400, 4000), \dur, 0.3)));
-	sp.seq(Pfindur(6, Pbind(\instrument, \bell,                          // tendency
-		\midinote, Pwhite(Pseg([60, 36], [6]), Pseg([62, 96], [6])), \dur, 0.08)));
-	sp.seq(Pfindur(6, Pbind(\instrument, \blip,                          // series
-		\freq, Pn(Plazy { Pseq([1013, 1171, 1409, 1693, 1877].scramble) }), \dur, 0.12)));
-	sp.seq(Pbind(\instrument, \gliss, \freq, [130, 196.4, 311.7], \slide, -12, \sus, 4,
-		\dur, Pn(4, 1)));
+	sp.seq(Pfindur(6, Pbind(\instrument, \sine, \freq, Pexprand(2000, 8000), \sus, 0.02, \dur, 0.02)));
+	sp.par(Pbind(\instrument, \drone, \freq, 41, \sus, 8, \dur, Pn(8, 1)));
+	sp.seq(Pfindur(8, Pbind(\instrument, \breath, \freq, Pexprand(400, 4000), \dur, 0.3)));
+	sp.seq(Pbind(\instrument, \gliss, \freq, [130, 196.4, 311.7], \slide, -12, \sus, 4, \dur, Pn(4, 1)));
 }).play
 )
 

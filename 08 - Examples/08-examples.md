@@ -548,26 +548,69 @@ Pmono
 
 A Pbind starts a **new synth** for every event. `Pmono` starts **one synth** and changes its parameters with every event, so the sound is continuous.
 
-It needs a SynthDef that keeps sounding until it is released, with a `gate` argument. `\mono` is a filtered sawtooth that **glides** to each new frequency over `glide` seconds.
+It needs a SynthDef that keeps sounding until it is released, with a `gate` argument. `\mono` mixes two sources at the same frequency:
+
+- `Blip`, a band-limited train of impulses with `harm` harmonics of equal strength
+- white noise **filtered** to a band 100 Hz wide
+
+`noise` mixes from tone (0) to noise (1), and `glide` is the time it takes to reach a new value.
 
 ---
 
 # Pmono
 
-The SynthDef, then one synth gliding: between random frequencies, in a slow walk, and between two extremes with glides of random length.
-
 ```supercollider
-SynthDef(\mono, { |out=0, freq=200, amp=0.1, pan=0, glide=0.1, gate=1|
+SynthDef(\mono, { |out=0, freq=200, amp=0.1, pan=0, glide=0.1, harm=10, noise=0.2, gate=1|
 	var env = EnvGen.kr(Env.asr(0.05, 1, 0.5), gate, doneAction: 2);
-	var sig = LPF.ar(VarSaw.ar(Lag.kr(freq, glide), 0, 0.3), 3000);
+	var f = Lag.kr(freq, glide);
+	var mix = Lag.kr(noise, glide);
+	var tone = Blip.ar(f, harm);                        // harm harmonics, all equally loud
+	var band = BPF.ar(WhiteNoise.ar, f, 100 / f) * 6;   // a band 100 Hz wide
+	var sig = (tone * (1 - mix)) + (band * mix);
 	Out.ar(out, Pan2.ar(sig * env, pan, amp));
 }).add;
+```
+
+---
+
+# Pmono
+
+The same values played twice: with Pbind, a new sound for every event, and with Pmono, one sound that glides.
+
+```supercollider
+Pbind(\instrument, \mono, \freq, Pexprand(60, 2000), \dur, 0.2).play;
 
 Pmono(\mono, \freq, Pexprand(60, 2000), \dur, 0.2).play;
+```
+
+---
+
+# Pmono
+
+One parameter at a time: the number of harmonics, the mix of tone and noise, and the glide.
+
+```supercollider
+Pmono(\mono, \freq, 80, \harm, Pseq([1, 2, 4, 8, 16, 32, 64], inf), \dur, 0.5).play;
+
+// from tone to noise and back over ten seconds
+Pmono(\mono, \freq, 400, \noise, Pseg([0, 1, 0], [5, 5]), \dur, 0.1).play;
 
 Pmono(\mono, \freq, Pbrown(100, 400, 20), \glide, 0.02, \dur, 0.05).play;
 
 Pmono(\mono, \freq, Pseq([100, 3000], inf), \glide, Pwhite(0.05, 2.0), \dur, 2).play;
+```
+
+---
+
+# Pmono
+
+Two Pmonos are two synths. A low tone that wanders and a high band of noise.
+
+```supercollider
+Ppar([
+	Pmono(\mono, \freq, Pbrown(50, 70, 2), \harm, 40, \noise, 0, \dur, 0.5, \pan, -0.5),
+	Pmono(\mono, \freq, Pexprand(2000, 5000), \noise, 1, \glide, 1, \dur, 1, \pan, 0.5)
+]).play;
 ```
 
 ---
@@ -639,26 +682,6 @@ class: light
 
 ---
 
-# Reading a Collection
-
-A tendency mask that reads from a collection, with shuffled durations, on a clock at 90 beats a minute.
-
-```supercollider
-~high = Env([0.26, 0.51, 0.9], [0.5, 0.5]);
-~low = Env([0.25, 0.49, 0.01], [0.5, 0.5]);
-~collection = Array.series(16, 40, 2.5);
-
-Pbind(\instrument, \blip,
-	\high, Pn(Penv(~high.levels, ~high.times * 2)),
-	\low, Pn(Penv(~low.levels, ~low.times * 2)),
-	\midinote, Pfunc { |event|
-		~collection[((~collection.size - 1) * rrand(event[\low], event[\high])).round] },
-	\dur, Pn(Pshuf([1/16, 1/8, 1/32]))
-).play(TempoClock(90/60))
-```
-
----
-
 # Chords
 
 An array in a Pbind gives a chord. `Pwhite` with arrays draws every note of the chord at once, and `Pfunc` can build chords of any size.
@@ -683,7 +706,7 @@ Pbind(\instrument, \drone,
 
 # Series and Layers
 
-A series of frequencies going up in steps of 37 Hz, one going down, the two in sequence and then as layers that enter one after the other.
+A series of frequencies going up in steps of 37 Hz and one going down, in sequence and together.
 
 ```supercollider
 ~up = Pbind(\instrument, \blip, \freq, Pseries(100, 37, 48), \dur, 0.1);
@@ -691,7 +714,7 @@ A series of frequencies going up in steps of 37 Hz, one going down, the two in s
 
 Pseq([~up, ~down]).play;
 
-Ptpar([0.0, ~up, 0.0, ~down, 0.5, ~up, 0.5, ~down, 1.0, ~up, 1.0, ~down]).play;
+Ppar([~up, ~down]).play;
 
 // a walk inside a series: each step is random
 Pbind(\instrument, \pluck, \midinote, Pseries(60, Pwhite(-5.0, 5.0), inf).fold(36, 96),
@@ -954,20 +977,14 @@ Pbindef(\live).stop;
 
 # Form
 
-`Pspawner` places sections in time, in sequence or in parallel. Here a short piece in four sections, made of selection principles and the seven instruments.
+`Pspawner` places sections in time: `seq` waits for a section to end, `par` does not. A cloud, then a drone under noise bands, then three falling glissandi.
 
 ```supercollider
 Pspawner({ |sp|
-	sp.par(Pbind(\instrument, \drone, \freq, [41, 61.3], \sus, 24, \dur, Pn(24, 1), \amp, 0.05));
-	sp.seq(Pfindur(6, Pbind(\instrument, \pluck,                         // group
-		\freq, Pdup(Pwhite(2, 5), Prand([311, 347, 529, 803], inf)), \dur, 0.1)));
-	sp.par(Pfindur(12, Pbind(\instrument, \breath, \freq, Pexprand(400, 4000), \dur, 0.3)));
-	sp.seq(Pfindur(6, Pbind(\instrument, \bell,                          // tendency
-		\midinote, Pwhite(Pseg([60, 36], [6]), Pseg([62, 96], [6])), \dur, 0.08)));
-	sp.seq(Pfindur(6, Pbind(\instrument, \blip,                          // series
-		\freq, Pn(Plazy { Pseq([1013, 1171, 1409, 1693, 1877].scramble) }), \dur, 0.12)));
-	sp.seq(Pbind(\instrument, \gliss, \freq, [130, 196.4, 311.7], \slide, -12, \sus, 4,
-		\dur, Pn(4, 1)));
+	sp.seq(Pfindur(6, Pbind(\instrument, \sine, \freq, Pexprand(2000, 8000), \sus, 0.02, \dur, 0.02)));
+	sp.par(Pbind(\instrument, \drone, \freq, 41, \sus, 8, \dur, Pn(8, 1)));
+	sp.seq(Pfindur(8, Pbind(\instrument, \breath, \freq, Pexprand(400, 4000), \dur, 0.3)));
+	sp.seq(Pbind(\instrument, \gliss, \freq, [130, 196.4, 311.7], \slide, -12, \sus, 4, \dur, Pn(4, 1)));
 }).play
 ```
 
@@ -1117,66 +1134,64 @@ Exercises
 
 # Exercises
 
-Twenty short ones first, each a small step from the one before. Then six longer ones, numbered on from 21. *Patterns Exercises.scd* has all of them with space to write, and *Patterns.scd* has the SynthDefs.
+Twenty-four short exercises that go back through the classes: today's patterns, Pmono, then Koenig, Xenakis, the history class and the first patterns class. Four longer ones follow, numbered from 25.
+
+*Patterns Exercises.scd* has all of them with space to write, and *Patterns.scd* has the SynthDefs.
 
 ---
 
-# Events and Pitch
+# Patterns
 
 1. Play one event on `\bell` with a frequency of 1234.5 Hz, then one with a `\midinote` of 60.5.
-2. A Pbind whose `\freq` is 110 times the ratios `[1, 1.13, 1.47, 2.71]`, in order.
-3. Frequencies from `Pexprand` between 50 and 5000 on `\sine`, with `\sus` and `\dur` of 0.02.
-4. A rest of one second after every eight events.
+2. `Pxrand` over four frequencies of your own that are not in a scale.
+3. `Pbrown` on `\freq` between 200 and 2000, first with a step of 50, then 500.
+4. A `Pseg` that takes `\dur` from 0.5 to 0.01 over ten seconds.
+5. Higher frequencies are shorter: `\sus` is 200 divided by `\freq`, with `Pkey`.
+6. Each random frequency repeated between one and six times with `Pdup`.
+7. A low `\drone` layer and a high `\blip` layer together, with `Ppar`.
+8. A noise texture in a `Pdef`, its frequency range changed while it plays.
 
 ---
 
-# Lists and Numbers
+# Pmono
 
-5. `Pxrand` over four frequencies of your own that are not in a scale.
-6. `Pwrand` for the durations: mostly very short, sometimes one of two seconds.
-7. `Pshuf` over five instruments, so that each is heard in turn.
-8. `Pbrown` on `\freq` between 200 and 2000, first with a step of 50, then 500.
-9. Forty durations from `Pgeom`, starting at 0.5 and multiplied by 0.9 each time.
-10. A `Pseries` of `\midinote` from 30, rising by 1.5 for forty events.
+9. `Pmono` on `\mono`, gliding between frequencies from `Pexprand`.
+10. A fixed frequency of 60 Hz whose `\harm` walks between 1 and 50 with `Pbrown`.
+11. From tone to noise over twenty seconds: a `Pseg` on `\noise`.
+12. Two Pmonos in `Ppar`: one all tone on the left, one all noise on the right.
 
 ---
 
-# Shapes and Relations
+# Koenig and Xenakis
 
-11. A `Pseg` that takes `\dur` from 0.5 to 0.01 over ten seconds.
-12. Higher frequencies are shorter: `\sus` is 200 divided by `\freq`, with `Pkey`.
-13. A `Pfunc` that returns a rest one time in four, and a duration of 0.1 otherwise.
-14. Each random frequency repeated between one and six times with `Pdup`.
-
----
-
-# Layers, Form and Pmono
-
-15. A low `\drone` layer and a high `\blip` layer together, with `Ppar`.
-16. Three copies of one pattern entering 0, 1 and 2 seconds apart, each given another instrument with `Pbindf`.
-17. With `Pspawner`: a cloud for four seconds, two seconds of silence, then glissandi for four seconds.
-18. A noise texture in a `Pdef`, its frequency range changed while it plays.
-19. `Pmono` on `\mono`, gliding between frequencies from `Pexprand`.
-20. Two voices **phasing**: the same six notes with durations of 0.2 and 0.205.
+13. The list `[97, 211, 389, 1543, 2903]` as **Sequence**, `Pseq`, and then as **Alea**, `Prand`.
+14. The same list as **Series**: every value once in a random order, a new order each time.
+15. A **Tendency**: `\freq` between limits that start at 400 and 500 and widen to 50 and 5000 over twenty seconds.
+16. `Pgauss` on `\midinote` with a mean of 70, and deviations of 1, 6 and 24.
+17. Durations from `Pexprand` between 0.01 and 1, with the frequency fixed.
+18. A `Pfsm` with two states, low and high. Low stays where it is more often than it moves.
 
 ---
 
-# Exercises
+# History and Patterns
 
-21. Create a three-part form, A B A, with `Pspawner`. A is sparse and uses a Poisson distribution for its gaps, B is dense and uses a Gaussian distribution, and the returning A is varied.
-
-22. Build a texture with a **tendency mask** whose boundaries follow a random walk.
-
-23. Make a piece of several voices in which each voice uses a **different distribution**.
+19. A **dice game**: the sum of two dice chooses one of eleven frequencies with `Pindex`.
+20. **Generate and test**: frequencies from `Pexprand(50, 8000)`, keeping only those below 200 or above 4000.
+21. **Chance**: one event in three is a rest.
+22. A Pbind in `~a`, and a second one made from it with `Pbindf` that changes only the instrument.
+23. A `Pseq` of three Pbinds of eight events each, one instrument each.
+24. A function `~gesture = { |freq| ... }` that returns a Pbind, played three times in a `Pseq` with three frequencies.
 
 ---
 
 # Exercises
 
-24. Use `Pclutch` to freeze values in two voices at different rates, so that the holds interlock rhythmically.
+25. Create a three-part form, A B A, with `Pspawner`. The returning A is varied.
 
-25. Create a pattern that uses `Pfsm` to switch between **different distributions**, one for each state.
+26. Make a texture of several voices in which each voice uses a different **selection principle** or **distribution**.
 
-26. Make a slowly changing drone of at least thirty seconds with `Pmono` and `Pseg`, in several layers placed with `Pspawner`.
+27. Make a slowly changing drone of at least thirty seconds from **Pmono** layers placed with `Pspawner`, with `\harm` and `\noise` moving on `Pseg`.
+
+28. A piece of one minute that uses one idea from each of the classes 05, 06, 07 and 08.
 
 <span class="workshop">- workshop -</span>
