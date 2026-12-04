@@ -1,0 +1,80 @@
+<!-- drawn by Course-Development/figures/cwa-synthesis-figs.py
+     edit there and re-run; do not hand-edit this file -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 528" width="1200" height="528" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" fill="#141414">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#141414"/></marker></defs>
+<text x="600.0" y="28.0" text-anchor="middle" font-size="15" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-style="italic">carrier 150 Hz, modulator 1.4 times the carrier (210 Hz): sidebands at 150 plus and minus k x 210</text>
+<text x="176.0" y="116.0" text-anchor="end" font-size="13" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">index 0</text>
+<path d="M190.0 120.0 L1090.0 120.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M235.0 120.0 L235.0 60.0" fill="none" stroke="#141414" stroke-width="2.4"/>
+<text x="176.0" y="198.0" text-anchor="end" font-size="13" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">index 1</text>
+<path d="M190.0 202.0 L1090.0 202.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M334.0 202.0 L334.0 200.8" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M271.0 202.0 L271.0 195.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M208.0 202.0 L208.0 175.6" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M235.0 202.0 L235.0 156.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M298.0 202.0 L298.0 175.6" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M361.0 202.0 L361.0 195.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M424.0 202.0 L424.0 200.8" fill="none" stroke="#141414" stroke-width="2.4"/>
+<text x="176.0" y="280.0" text-anchor="end" font-size="13" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">index 2</text>
+<path d="M190.0 284.0 L1090.0 284.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M397.0 284.0 L397.0 282.0" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M334.0 284.0 L334.0 276.3" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M271.0 284.0 L271.0 262.8" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M208.0 284.0 L208.0 249.4" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M235.0 284.0 L235.0 270.6" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M298.0 284.0 L298.0 249.4" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M361.0 284.0 L361.0 262.8" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M424.0 284.0 L424.0 276.3" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M487.0 284.0 L487.0 282.0" fill="none" stroke="#141414" stroke-width="2.4"/>
+<text x="176.0" y="362.0" text-anchor="end" font-size="13" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">index 4</text>
+<path d="M190.0 366.0 L1090.0 366.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M586.0 366.0 L586.0 365.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M523.0 366.0 L523.0 363.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M460.0 366.0 L460.0 358.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M397.0 366.0 L397.0 349.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M334.0 366.0 L334.0 340.2" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M271.0 366.0 L271.0 344.2" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M208.0 366.0 L208.0 362.0" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M235.0 366.0 L235.0 342.2" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M298.0 366.0 L298.0 362.0" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M361.0 366.0 L361.0 344.2" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M424.0 366.0 L424.0 340.2" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M487.0 366.0 L487.0 349.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M550.0 366.0 L550.0 358.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M613.0 366.0 L613.0 363.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M676.0 366.0 L676.0 365.1" fill="none" stroke="#141414" stroke-width="2.4"/>
+<text x="176.0" y="444.0" text-anchor="end" font-size="13" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">index 8</text>
+<path d="M190.0 448.0 L1090.0 448.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M838.0 448.0 L838.0 446.5" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M775.0 448.0 L775.0 444.4" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M712.0 448.0 L712.0 440.4" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M649.0 448.0 L649.0 434.6" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M586.0 448.0 L586.0 428.8" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M523.0 448.0 L523.0 427.7" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M460.0 448.0 L460.0 436.9" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M397.0 448.0 L397.0 441.7" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M334.0 448.0 L334.0 430.5" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M271.0 448.0 L271.0 441.2" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M208.0 448.0 L208.0 433.9" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M235.0 448.0 L235.0 437.7" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M298.0 448.0 L298.0 433.9" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M361.0 448.0 L361.0 441.2" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M424.0 448.0 L424.0 430.5" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M487.0 448.0 L487.0 441.7" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M550.0 448.0 L550.0 436.9" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M613.0 448.0 L613.0 427.7" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M676.0 448.0 L676.0 428.8" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M739.0 448.0 L739.0 434.6" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M802.0 448.0 L802.0 440.4" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M865.0 448.0 L865.0 444.4" fill="none" stroke="#141414" stroke-width="2.4"/>
+<path d="M928.0 448.0 L928.0 446.5" fill="none" stroke="#141414" stroke-width="2.4"/>
+<text x="190.0" y="470.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">0</text>
+<text x="340.0" y="470.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">500</text>
+<text x="490.0" y="470.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">1000</text>
+<text x="640.0" y="470.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">1500</text>
+<text x="790.0" y="470.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">2000</text>
+<text x="940.0" y="470.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">2500</text>
+<text x="1090.0" y="470.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">3000</text>
+<text x="1120.0" y="470.0" text-anchor="start" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">Hz</text>
+<text x="600.0" y="510.0" text-anchor="middle" font-size="15" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">a higher index spreads the energy over more sidebands, and each sideband rises and falls as the index grows</text>
+</svg>

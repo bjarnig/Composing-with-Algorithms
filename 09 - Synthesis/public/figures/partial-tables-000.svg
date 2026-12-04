@@ -1,0 +1,75 @@
+<!-- drawn by Course-Development/figures/cwa-synthesis-figs.py
+     edit there and re-run; do not hand-edit this file -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" fill="#141414">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#141414"/></marker></defs>
+<text x="40.0" y="64.0" text-anchor="start" font-size="16" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">harmonic</text>
+<text x="40.0" y="86.0" text-anchor="start" font-size="12" fill="#555" font-family="Menlo, Monaco, Consolas, monospace">~f * (1..12)</text>
+<path d="M330.0 90.0 L1150.0 90.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M351.2 90.0 L351.2 34.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M505.3 90.0 L505.3 50.4" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M595.4 90.0 L595.4 57.7" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M659.3 90.0 L659.3 62.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M708.9 90.0 L708.9 65.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M749.5 90.0 L749.5 67.1" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M783.7 90.0 L783.7 68.8" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M813.4 90.0 L813.4 70.2" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M839.6 90.0 L839.6 71.3" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M863.0 90.0 L863.0 72.3" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M884.2 90.0 L884.2 73.1" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M903.6 90.0 L903.6 73.8" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="40.0" y="156.0" text-anchor="start" font-size="16" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">stretched</text>
+<text x="40.0" y="178.0" text-anchor="start" font-size="12" fill="#555" font-family="Menlo, Monaco, Consolas, monospace">~f * ((1..12) ** 1.05)</text>
+<path d="M330.0 182.0 L1150.0 182.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M351.2 182.0 L351.2 126.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M513.0 182.0 L513.0 142.4" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M607.6 182.0 L607.6 149.7" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M674.8 182.0 L674.8 154.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M726.8 182.0 L726.8 157.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M769.4 182.0 L769.4 159.1" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M805.4 182.0 L805.4 160.8" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M836.5 182.0 L836.5 162.2" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M864.0 182.0 L864.0 163.3" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M888.6 182.0 L888.6 164.3" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M910.9 182.0 L910.9 165.1" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M931.2 182.0 L931.2 165.8" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="40.0" y="248.0" text-anchor="start" font-size="16" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">golden</text>
+<text x="40.0" y="270.0" text-anchor="start" font-size="12" fill="#555" font-family="Menlo, Monaco, Consolas, monospace">~f * (1.618 ** (0..7))</text>
+<path d="M330.0 274.0 L1150.0 274.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M351.2 274.0 L351.2 218.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M458.2 274.0 L458.2 234.4" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M565.1 274.0 L565.1 241.7" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M672.1 274.0 L672.1 246.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M779.0 274.0 L779.0 249.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M886.0 274.0 L886.0 251.1" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M993.0 274.0 L993.0 252.8" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M1099.9 274.0 L1099.9 254.2" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="40.0" y="340.0" text-anchor="start" font-size="16" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">random</text>
+<text x="40.0" y="362.0" text-anchor="start" font-size="12" fill="#555" font-family="Menlo, Monaco, Consolas, monospace">exprand(110, 3000), sorted</text>
+<path d="M330.0 366.0 L1150.0 366.0" fill="none" stroke="#9a9a9a" stroke-width="0.8"/>
+<path d="M355.9 366.0 L355.9 310.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M381.2 366.0 L381.2 326.4" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M410.6 366.0 L410.6 333.7" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M453.0 366.0 L453.0 338.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M625.5 366.0 L625.5 341.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M629.7 366.0 L629.7 343.1" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M691.4 366.0 L691.4 344.8" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M720.7 366.0 L720.7 346.2" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M758.5 366.0 L758.5 347.3" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M804.3 366.0 L804.3 348.3" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M988.0 366.0 L988.0 349.1" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M1011.3 366.0 L1011.3 349.8" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M330.0 438.0 L1150.0 438.0" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<path d="M351.2 438.0 L351.2 443.0" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<text x="351.2" y="457.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">110</text>
+<path d="M505.3 438.0 L505.3 443.0" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<text x="505.3" y="457.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">220</text>
+<path d="M659.3 438.0 L659.3 443.0" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<text x="659.3" y="457.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">440</text>
+<path d="M813.4 438.0 L813.4 443.0" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<text x="813.4" y="457.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">880</text>
+<path d="M967.5 438.0 L967.5 443.0" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<text x="967.5" y="457.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">1.76k</text>
+<path d="M1121.6 438.0 L1121.6 443.0" fill="none" stroke="#9a9a9a" stroke-width="1"/>
+<text x="1121.6" y="457.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">3.52k</text>
+<text x="600.0" y="482.0" text-anchor="middle" font-size="15" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">each table is computed by the formula on its left</text>
+</svg>

@@ -764,54 +764,6 @@ class: light
 
 ---
 
-# Polymeter
-
-Three voices with cycles of three, four and five notes at the same speed. Accents from a cycle of their own make the meters audible.
-
-```supercollider
-Ppar([
-	Pbind(\instrument, \pluck, \freq, Pseq([61, 97, 73], inf), \dur, 0.15,
-		\amp, Pseq([0.3, 0.1, 0.1], inf)),
-	Pbind(\instrument, \blip, \freq, Pseq([1013, 877, 1411, 653], inf), \dur, 0.15,
-		\amp, Pseq([0.15, 0.05, 0.05, 0.05], inf)),
-	Pbind(\instrument, \bell, \freq, Pseq([3011, 3593, 2707, 4219, 3301], inf), \dur, 0.15,
-		\amp, Pseq([0.1, 0.02, 0.02, 0.02, 0.02], inf))
-]).play
-```
-
----
-
-# Accelerando
-
-`Pgeom` multiplies each duration by the same factor, which gives a smooth acceleration. `Pseg` can move durations over time, measured in seconds.
-
-```supercollider
-// 40 notes, each 7 percent shorter than the last
-Pbind(\instrument, \blip, \midinote, 72, \dur, Pgeom(0.5, 0.93, 40)).play;
-
-// slowing down and speeding up again over twelve seconds
-Pbind(\instrument, \pluck, \midinote, Pwhite(60, 72),
-	\dur, Pseg([0.03, 0.3, 0.03], [6, 6], \exp)).play
-```
-
----
-
-# Ratchets
-
-`PdurStutter` divides a duration into equal parts. A note of 0.4 divided by 4 is four notes of 0.1.
-
-```supercollider
-Pbind(\instrument, \blip,
-	\dur, PdurStutter(Prand([1, 1, 2, 3, 4], inf), 0.4),
-	\midinote, Pwhite(60, 72)).play;
-
-// simpler: the same note repeated a random number of times at a fixed speed
-Pbind(\instrument, \pluck, \midinote, Pdup(Prand([1, 2, 4], inf), Pwhite(60, 72)),
-	\dur, 0.1).play
-```
-
----
-
 # Sample and Hold
 
 `Pclutch` takes a new value only when its second pattern is true. `Pstep` holds each value for a length of time.
@@ -846,6 +798,8 @@ Pbind(\instrument, \blip,
 	\dur, 0.12).play
 ```
 
+---
+hide: true
 ---
 
 # Walking a List

@@ -1,0 +1,40 @@
+<!-- drawn by Course-Development/figures/cwa-synthesis-figs.py
+     edit there and re-run; do not hand-edit this file -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 530" width="1200" height="530" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" fill="#141414">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#141414"/></marker></defs>
+<text x="365.0" y="30.0" text-anchor="middle" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Amp</text>
+<path d="M365.0 36.0 L365.0 70.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<text x="420.0" y="30.0" text-anchor="middle" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Wave</text>
+<path d="M420.0 36.0 L420.0 70.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<text x="475.0" y="30.0" text-anchor="middle" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Freq</text>
+<path d="M475.0 36.0 L475.0 70.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<path d="M335.0 70.0 L505.0 70.0 A85.0 71.4 0 0 1 335.0 70.0 Z" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="420.0" y="107.1" text-anchor="middle" font-size="15" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">OSC 1</text>
+<path d="M420.0 142.0 L555.0 186.0" fill="none" stroke="#141414" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="725.0" y="30.0" text-anchor="middle" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Amp</text>
+<path d="M725.0 36.0 L725.0 70.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<text x="780.0" y="30.0" text-anchor="middle" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Wave</text>
+<path d="M780.0 36.0 L780.0 70.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<text x="835.0" y="30.0" text-anchor="middle" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Freq</text>
+<path d="M835.0 36.0 L835.0 70.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<path d="M695.0 70.0 L865.0 70.0 A85.0 71.4 0 0 1 695.0 70.0 Z" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="780.0" y="107.1" text-anchor="middle" font-size="15" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">OSC 2</text>
+<path d="M780.0 142.0 L645.0 186.0" fill="none" stroke="#141414" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="520.0" y="188.0" width="160.0" height="52.0" rx="4" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="600.0" y="220.0" text-anchor="middle" font-size="15" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">MIXER</text>
+<path d="M600.0 240.0 L600.0 278.0" fill="none" stroke="#141414" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="740.0" y="262.0" text-anchor="middle" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Cutoff</text>
+<path d="M740.0 268.0 L740.0 306.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<path d="M740.0 306.0 L680.0 306.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<rect x="520.0" y="280.0" width="160.0" height="52.0" rx="4" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="600.0" y="312.0" text-anchor="middle" font-size="15" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">FILTER</text>
+<path d="M600.0 332.0 L600.0 370.0" fill="none" stroke="#141414" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="740.0" y="354.0" text-anchor="middle" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Duration</text>
+<path d="M740.0 360.0 L740.0 398.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<path d="M740.0 398.0 L680.0 398.0" fill="none" stroke="#141414" stroke-width="1.4"/>
+<rect x="520.0" y="372.0" width="160.0" height="52.0" rx="4" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="600.0" y="404.0" text-anchor="middle" font-size="15" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">AMP ENV</text>
+<path d="M600.0 424.0 L600.0 452.0" fill="none" stroke="#141414" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M558.0 454.0 L642.0 454.0 L642.0 504.0 L600.0 518.0 L558.0 504.0 Z" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="600.0" y="486.0" text-anchor="middle" font-size="13.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">Output</text>
+</svg>

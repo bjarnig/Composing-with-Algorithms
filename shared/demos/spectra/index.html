@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../favicon.ico">
+<title>Partial Tables, Web Audio demo</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  canvas { height: 18rem; }
+  .code { font-family: "Fira Code", Menlo, monospace; font-size: .72rem; color: var(--mint);
+          margin: .2rem 0 1rem; overflow-wrap: anywhere; }
+  .stats { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stats b { color: var(--fg); font-weight: 600; }
+  body.compact .code, body.compact .hint { display: none; }
+  body.compact canvas { height: 12.4rem; }
+</style>
+</head>
+<body>
+
+<h1>Partial Tables</h1>
+<p class="sub">A spectrum is a list of partials, each with a frequency, an amplitude and a decay.
+Choose the formula that writes the list and strike it: every partial is a sine that decays on
+its own, so the high ones can die before the low ones, as in Risset's bell. FM is shown the
+same way, as the list of sidebands its ratio and index produce. The line under the picture is
+the list as SuperCollider code.</p>
+
+<canvas id="view"></canvas>
+<div class="legend">
+  <span><i style="background:var(--accent)"></i>partials of the table, height is amplitude</span>
+  <span><i style="background:var(--mint)"></i>what is still sounding</span>
+</div>
+<p id="code" class="code"></p>
+
+<div class="row">
+  <button id="play">play</button>
+  <button id="strike" class="preset">strike</button>
+  <button class="preset" data-p="harmonic">harmonic</button>
+  <button class="preset" data-p="stretched">stretched</button>
+  <button class="preset" data-p="golden">golden</button>
+  <button class="preset" data-p="random">random</button>
+  <button class="preset" data-p="studie">Studie II</button>
+  <button class="preset" data-p="bell">Risset bell</button>
+  <button class="preset" data-p="fm">FM</button>
+  <span id="stats" class="stats"></span>
+</div>
+<p class="hint">Play strikes the table again every few seconds. Change the formula while it plays.</p>
+
+<div class="grid">
+  <fieldset class="primary">
+    <legend>table</legend>
+    <label><span>formula</span><select id="formula">
+      <option value="harmonic">harmonic, f * n</option>
+      <option value="stretched">stretched, f * n ** s</option>
+      <option value="golden">golden, f * 1.618 ** n</option>
+      <option value="random">random, exprand</option>
+      <option value="studie">Studie II, 5 ** (1/25)</option>
+      <option value="bell">Risset bell</option>
+      <option value="fm">FM sidebands</option>
+    </select><output></output></label>
+    <label><span>fundamental</span><input type="range" id="f0" min="40" max="800" step="1" value="110"><output></output></label>
+    <label><span>partials</span><input type="range" id="count" min="1" max="40" step="1" value="12"><output></output></label>
+    <label><span>stretch s</span><input type="range" id="stretch" min="0.9" max="1.2" step="0.005" value="1.05"><output></output></label>
+    <label><span>spacing (steps)</span><input type="range" id="spacing" min="1" max="5" step="1" value="2"><output></output></label>
+  </fieldset>
+  <fieldset class="primary">
+    <legend>amplitude and decay</legend>
+    <label><span>rolloff</span><input type="range" id="rolloff" min="0" max="2" step="0.05" value="0.7"><output></output></label>
+    <label><span>length (s)</span><input type="range" id="length" min="0.5" max="12" step="0.1" value="5"><output></output></label>
+    <label><span>high decays faster</span><input type="range" id="tilt" min="0" max="2" step="0.05" value="1"><output></output></label>
+    <label><span>fm ratio</span><input type="range" id="ratio" min="0.25" max="5" step="0.005" value="1.4"><output></output></label>
+    <label><span>fm index</span><input type="range" id="index" min="0" max="12" step="0.05" value="3"><output></output></label>
+    <label><span>level</span><input type="range" id="gain" min="0" max="0.6" step="0.01" value="0.3"><output></output></label>
+  </fieldset>
+</div>
+
+<p class="note">The FM list uses Bessel functions: the k-th sideband, at the carrier plus k times
+the modulator, has the amplitude |J<sub>k</sub>(index)|, and sidebands below 0 Hz fold back. In
+SuperCollider PMOsc computes the same spectrum directly; here it is added up from its partials.</p>
+
+<script id="logic">
+/* The tables, shared by the page and by the test. Each returns [{f, a, d}]:
+   frequency in Hz, amplitude 0 to 1, and decay as a fraction of the length. */
+const Tables = {
+  RISSET: { r: [0.56, 0.56, 0.92, 0.92, 1.19, 1.7, 2, 2.74, 3, 3.76, 4.07],
+            det: [0, 1, 0, 1.7, 0, 0, 0, 0, 0, 0, 0],
+            amp: [1, 0.67, 1, 1.8, 2.67, 1.67, 1.46, 1.33, 1.33, 1, 1.33],
+            dec: [1, 0.9, 0.65, 0.55, 0.325, 0.35, 0.25, 0.2, 0.15, 0.1, 0.075] },
+  bessel(n, x) {
+    n = Math.abs(n);
+    let s = 0, fk = 1, fkn = 1;
+    for (let k = 1; k <= n; k++) fkn *= k;
+    for (let k = 0; k < 60; k++) {
+      if (k > 0) { fk *= k; fkn *= (k + n); }
+      const term = Math.pow(-1, k) * Math.pow(x / 2, 2 * k + n) / (fk * fkn);
+      s += term;
+      if (k > x + 10 && Math.abs(term) < 1e-12) break;
+    }
+    return s;
+  },
+  // a seeded generator, so the random table stays the same until reseeded
+  rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); },
+  make(p) {
+    const { formula, f0, count, stretch, spacing, rolloff, tilt, ratio, index, seed } = p;
+    let list = [];
+    if (formula === 'harmonic') list = [...Array(count)].map((_, i) => ({ f: f0 * (i + 1) }));
+    if (formula === 'stretched') list = [...Array(count)].map((_, i) => ({ f: f0 * Math.pow(i + 1, stretch) }));
+    if (formula === 'golden') list = [...Array(count)].map((_, i) => ({ f: f0 * Math.pow(1.618, i) }));
+    if (formula === 'random') {
+      const r = this.rng(seed);
+      list = [...Array(count)].map(() => ({ f: f0 * Math.exp(r() * Math.log(30)) })).sort((a, b) => a.f - b.f);
+    }
+    if (formula === 'studie') {
+      const step = Math.pow(5, 1 / 25);
+      list = [...Array(5)].map((_, k) => ({ f: f0 * Math.pow(step, k * spacing) }));
+    }
+    if (formula === 'bell') {
+      const R = this.RISSET;
+      return R.r.map((r, i) => ({ f: f0 * r + R.det[i], a: R.amp[i] / 2.67, d: R.dec[i] }));
+    }
+    if (formula === 'fm') {
+      const m = f0 * ratio, out = [];
+      for (let k = -30; k <= 30; k++) {
+        const a = Math.abs(this.bessel(k, index));
+        if (a < 0.005) continue;
+        const f = Math.abs(f0 + k * m);
+        if (f < 1) continue;
+        const same = out.find(o => Math.abs(o.f - f) < 0.5);    // folded sidebands that coincide
+        if (same) same.a = Math.min(1, same.a + a); else out.push({ f, a });
+      }
+      return out.map(o => ({ f: o.f, a: o.a, d: Math.min(1, Math.pow(f0 / o.f, tilt * 0.5)) }))
+                .filter(o => o.f < 16000).sort((x, y) => x.f - y.f);
+    }
+    return list.map((o, i) => ({
+      f: o.f,
+      a: 1 / Math.pow(i + 1, rolloff),
+      d: Math.min(1, Math.pow(list[0].f / o.f, tilt * 0.5)),
+    })).filter(o => o.f < 16000);
+  },
+  code(p, list) {
+    const r = x => +x.toFixed(1);
+    return `(instrument: \\partial, freq: [${list.map(o => r(o.f)).join(', ')}],\n` +
+      ` amp: [${list.map(o => +(o.a * 0.05).toFixed(3)).join(', ')}],\n` +
+      ` sus: [${list.map(o => +(o.d * p.length).toFixed(2)).join(', ')}]).play;`;
+  },
+};
+</script>
+
+<script id="worklet" type="text/js-worklet">
+/* A bank of decaying sines. A strike message replaces every partial at once. */
+class Bank extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.p = []; this.gain = 0.3;
+    this.port.onmessage = e => {
+      const d = e.data;
+      if (d.type === 'gain') this.gain = d.value;
+      if (d.type === 'strike') {
+        const norm = 1 / Math.max(1, d.list.reduce((s, o) => s + o.a, 0) * 0.6);
+        this.p = d.list.map(o => ({ ph: 0, inc: o.f / sampleRate, amp: o.a * norm, level: 1, age: 0,
+          dec: Math.exp(-6.9078 / Math.max(1, o.d * d.length * sampleRate)) }));
+      }
+    };
+  }
+  process(_in, out) {
+    const L = out[0][0], R = out[0][1];
+    for (let i = 0; i < L.length; i++) {
+      let mix = 0;
+      for (const s of this.p) {
+        if (s.level < 1e-4) continue;
+        s.ph += s.inc; if (s.ph >= 1) s.ph -= 1;
+        const atk = s.age < 200 ? s.age / 200 : 1;
+        mix += Math.sin(s.ph * 6.283185307179586) * s.amp * s.level * atk;
+        s.level *= s.dec; s.age++;
+      }
+      L[i] = R[i] = Math.tanh(mix * this.gain);
+    }
+    // report the levels for the drawing
+    if (currentFrame % 4096 < 128) this.port.postMessage(this.p.map(s => s.level));
+    return true;
+  }
+}
+registerProcessor('bank', Bank);
+</script>
+
+<script src="../kit/kit.js"></script>
+<script>
+const IDS = ['formula', 'f0', 'count', 'stretch', 'spacing', 'rolloff', 'length', 'tilt', 'ratio', 'index', 'gain'];
+Kit.compact();
+const el = Kit.controls(IDS);
+const canvas = document.getElementById('view');
+const g = Kit.fit(canvas);
+const statsEl = document.getElementById('stats');
+const codeEl = document.getElementById('code');
+
+let seed = 7, list = [], levels = [], strikeT = 0;
+
+const PRESETS = {
+  harmonic: { formula: 'harmonic', f0: 110, count: 12, rolloff: 1, tilt: 1 },
+  stretched: { formula: 'stretched', f0: 110, count: 16, stretch: 1.08, rolloff: 0.7, tilt: 1 },
+  golden: { formula: 'golden', f0: 80, count: 9, rolloff: 0.5, tilt: 1 },
+  random: { formula: 'random', f0: 110, count: 20, rolloff: 0.4, tilt: 1.2 },
+  studie: { formula: 'studie', f0: 300, spacing: 3, rolloff: 0, tilt: 0, length: 4 },
+  bell: { formula: 'bell', f0: 400, length: 8 },
+  fm: { formula: 'fm', f0: 150, ratio: 1.4, index: 3, tilt: 0.6, length: 4 },
+};
+
+function params() { return { ...Kit.values(el), seed }; }
+
+function rebuild() {
+  const p = params();
+  list = Tables.make(p);
+  codeEl.textContent = Tables.code(p, list);
+  const off = { harmonic: ['stretch', 'spacing', 'ratio', 'index'], stretched: ['spacing', 'ratio', 'index'],
+    golden: ['stretch', 'spacing', 'ratio', 'index'], random: ['stretch', 'spacing', 'ratio', 'index'],
+    studie: ['count', 'stretch', 'ratio', 'index'], bell: ['count', 'stretch', 'spacing', 'rolloff', 'tilt', 'ratio', 'index'],
+    fm: ['count', 'stretch', 'spacing', 'rolloff'] }[p.formula];
+  IDS.forEach(id => { if (el[id].type === 'range') el[id].disabled = off.includes(id); });
+}
+
+function strike() {
+  const st = getState();
+  if (!st) return;
+  levels = list.map(() => 1);
+  strikeT = st.ctx.currentTime;
+  st.node.port.postMessage({ type: 'strike', list, length: +el.length.value });
+}
+
+const getState = Kit.playButton(document.getElementById('play'), async () => {
+  const st = await Kit.build({ processor: 'bank' });
+  st.node.port.postMessage({ type: 'gain', value: +el.gain.value });
+  st.node.port.onmessage = e => { levels = e.data; };
+  setInterval(() => {
+    if (st.ctx.state !== 'running') return;
+    if (st.ctx.currentTime - strikeT > +el.length.value + 0.6) strike();
+  }, 50);
+  setTimeout(strike, 60);
+  return st;
+});
+
+document.getElementById('strike').addEventListener('click', strike);
+IDS.forEach(id => el[id].addEventListener('input', () => {
+  Kit.readouts(el);
+  if (id === 'gain') { const st = getState(); if (st) st.node.port.postMessage({ type: 'gain', value: +el.gain.value }); return; }
+  rebuild();
+}));
+Kit.presets(PRESETS, p => {
+  for (const k in p) el[k].value = p[k];
+  if (p.formula === 'random') seed = (seed * 7 + 3) % 1000;
+  Kit.readouts(el); rebuild(); strike();
+});
+
+function draw() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const left = 10, right = W - 10, top = 14, bottom = H - 22;
+  g.clearRect(0, 0, W, H);
+  const lo = 30, hi = 16000;
+  const X = f => left + Math.log(f / lo) / Math.log(hi / lo) * (right - left);
+  const muted = Kit.css('--muted'), accent = Kit.css('--accent'), mint = Kit.css('--mint');
+  g.font = '10px ' + Kit.css('--sans');
+  for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
+    g.strokeStyle = 'rgba(255,255,255,.06)';
+    g.beginPath(); g.moveTo(X(f), top); g.lineTo(X(f), bottom); g.stroke();
+    g.fillStyle = muted; g.fillText(f >= 1000 ? f / 1000 + 'k' : String(f), X(f) + 3, H - 6);
+  }
+  const amax = Math.max(...list.map(o => o.a), 0.001);
+  list.forEach((o, i) => {
+    const x = X(o.f), h = o.a / amax * (bottom - top);
+    g.strokeStyle = accent; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x, bottom); g.lineTo(x, bottom - h); g.stroke();
+    const lv = levels[i] || 0;
+    if (lv > 1e-3) {
+      g.strokeStyle = mint; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x, bottom); g.lineTo(x, bottom - h * lv); g.stroke();
+    }
+  });
+  g.lineWidth = 1;
+  statsEl.innerHTML = `partials <b>${list.length}</b>  lowest <b>${list.length ? list[0].f.toFixed(1) : 0}</b> Hz` +
+    `  highest <b>${list.length ? list[list.length - 1].f.toFixed(1) : 0}</b> Hz`;
+  requestAnimationFrame(draw);
+}
+
+Kit.readouts(el);
+rebuild();
+draw();
+</script>
+</body>
+</html>

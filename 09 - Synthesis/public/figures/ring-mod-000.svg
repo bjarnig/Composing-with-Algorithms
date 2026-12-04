@@ -1,0 +1,67 @@
+<!-- drawn by Course-Development/figures/cwa-synthesis-figs.py
+     edit there and re-run; do not hand-edit this file -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" fill="#141414">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#141414"/></marker></defs>
+<text x="600.0" y="28.0" text-anchor="middle" font-size="15" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-style="italic">a carrier of 1000 Hz times each modulator of Array.series(10, 50, 97)</text>
+<text x="176.0" y="68.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">50 Hz</text>
+<path d="M190.0 64.0 L1090.0 64.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 55.0 L640.0 73.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M617.5 53.0 L617.5 75.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M662.5 53.0 L662.5 75.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="102.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">147 Hz</text>
+<path d="M190.0 98.0 L1090.0 98.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 89.0 L640.0 107.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M573.8 87.0 L573.8 109.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M706.1 87.0 L706.1 109.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="136.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">244 Hz</text>
+<path d="M190.0 132.0 L1090.0 132.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 123.0 L640.0 141.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M530.2 121.0 L530.2 143.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M749.8 121.0 L749.8 143.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="170.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">341 Hz</text>
+<path d="M190.0 166.0 L1090.0 166.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 157.0 L640.0 175.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M486.6 155.0 L486.6 177.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M793.4 155.0 L793.4 177.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="204.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">438 Hz</text>
+<path d="M190.0 200.0 L1090.0 200.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 191.0 L640.0 209.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M442.9 189.0 L442.9 211.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M837.1 189.0 L837.1 211.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="238.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">535 Hz</text>
+<path d="M190.0 234.0 L1090.0 234.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 225.0 L640.0 243.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M399.2 223.0 L399.2 245.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M880.8 223.0 L880.8 245.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="272.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">632 Hz</text>
+<path d="M190.0 268.0 L1090.0 268.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 259.0 L640.0 277.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M355.6 257.0 L355.6 279.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M924.4 257.0 L924.4 279.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="306.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">729 Hz</text>
+<path d="M190.0 302.0 L1090.0 302.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 293.0 L640.0 311.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M311.9 291.0 L311.9 313.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M968.1 291.0 L968.1 313.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="340.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">826 Hz</text>
+<path d="M190.0 336.0 L1090.0 336.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 327.0 L640.0 345.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M268.3 325.0 L268.3 347.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M1011.7 325.0 L1011.7 347.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="176.0" y="374.0" text-anchor="end" font-size="12.5" fill="#141414" font-family="Menlo, Monaco, Consolas, monospace">923 Hz</text>
+<path d="M190.0 370.0 L1090.0 370.0" fill="none" stroke="#9a9a9a" stroke-width="0.6"/>
+<path d="M640.0 361.0 L640.0 379.0" fill="none" stroke="#9a9a9a" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M224.7 359.0 L224.7 381.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<path d="M1055.3 359.0 L1055.3 381.0" fill="none" stroke="#141414" stroke-width="2.6"/>
+<text x="190.0" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">0</text>
+<text x="302.5" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">250</text>
+<text x="415.0" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">500</text>
+<text x="527.5" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">750</text>
+<text x="640.0" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">1000</text>
+<text x="752.5" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">1250</text>
+<text x="865.0" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">1500</text>
+<text x="977.5" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">1750</text>
+<text x="1090.0" y="412.0" text-anchor="middle" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">2000</text>
+<text x="1120.0" y="412.0" text-anchor="start" font-size="11.5" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">Hz</text>
+<text x="600.0" y="452.0" text-anchor="middle" font-size="15" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="600">the sidebands are 1000 Hz minus and plus each modulator, and the carrier is absent</text>
+</svg>
