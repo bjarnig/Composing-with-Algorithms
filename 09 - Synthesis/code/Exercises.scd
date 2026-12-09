@@ -5,18 +5,17 @@
 ////////////////////////////////////////////////////////////////
 
 // Twenty-two short exercises, one method at a time and then with the earlier
-// classes, then six longer ones. The SynthDefs are at the top of Synthesis.scd:
-// \partial, \band, \sub, \ring, \fm and \ks, all with freq, amp, sus and pan.
+// classes, then six longer ones. Every answer is a function played with { }.play.
 
 ////////////////////////// Additive ///////////////////////////
 
-// 1. Play one event on \partial with the frequencies [97, 211, 389, 1543].
+// 1. Four sines with the frequencies [97, 211, 389, 1543], added with Mix.
 
 
 
 
-// 2. A harmonic table of 16 partials on 55 Hz, each partial's amplitude 0.1 divided
-//    by its number.
+// 2. A harmonic table of 16 partials on 55 Hz with Klang, each partial's amplitude
+//    0.1 divided by its number.
 
 
 
@@ -36,7 +35,8 @@
 
 
 
-// 6. A Pbind of bells whose fundamental walks with Pbrown between 100 and 1000 Hz.
+// 6. Risset's bell struck once a second by Impulse, its fundamental drifting with
+//    LFNoise1 between 100 and 1000 Hz and held by Latch.
 
 
 
@@ -48,7 +48,8 @@
 
 
 
-// 8. \band with an \rq that goes from 1 to 0.005 over ten seconds, with Pseg.
+// 8. White noise through BPF with an rq that goes from 1 to 0.005 over ten seconds,
+//    with XLine.
 
 
 
@@ -58,12 +59,14 @@
 
 
 
-// 10. \sub on a fundamental of 41 Hz with a \cutoff from Pexprand(200, 10000).
+// 10. A saw on 41 Hz through RLPF, with a new cutoff from TExpRand(200, 10000) four
+//    times a second.
 
 
 
 
-// 11. \sub with an \rq that walks with Pbrown between 0.05 and 1.
+// 11. A saw on 82 Hz through RLPF, with an rq that drifts with LFNoise1 between 0.05
+//    and 1.
 
 
 
@@ -71,22 +74,24 @@
 ////////////////////////// Modulation and Modelling ///////////////////////////
 
 // 12. Ring modulation of 700 Hz by 130 Hz. Compute the two sidebands, then play them
-//    as a \partial chord.
+//    as two sines.
 
 
 
 
-// 13. \ring with a fixed carrier and a modulator from Pexprand(20, 2000).
+// 13. A fixed carrier ring modulated by a modulator from TExpRand(20, 2000), a new
+//    value on every tick of Dust.
 
 
 
 
-// 14. \fm with a \ratio from Pseq([1, 2, 3.5, 1.414]).
+// 14. PMOsc with a ratio that steps through [1, 2, 3.5, 1.414], with PulseCount and
+//    Select.
 
 
 
 
-// 15. \fm with an \index that rises over twenty seconds, with Pseg.
+// 15. PMOsc with an index that rises from 0 to 12 over twenty seconds, with Line.
 
 
 
@@ -97,36 +102,40 @@
 
 
 
-// 17. \ks with six frequencies of your own in Prand and a \bright from Pwhite.
+// 17. Six Karplus-Strong strings with frequencies of your own, each plucked by its
+//    own Dust.
 
 
 
 
-// 18. \ks in which higher strings are shorter: \sus is 200 divided by \freq, with
-//    Pkey.
+// 18. A string plucked at random frequencies in which higher strings are shorter: the
+//    decay time is 200 divided by the frequency.
 
 
 
 
 ////////////////////////// With Earlier Classes ///////////////////////////
 
-// 19. Koenig: the \ratio of \fm as a Series over [1.414, 2.76, 3.1, 1.618].
+// 19. Koenig: the ratio of PMOsc as a Series over [1.414, 2.76, 3.1, 1.618], scrambled
+//    in the language and stepped through on the server.
 
 
 
 
-// 20. Xenakis: sixty partials from a Gaussian distribution whose mean follows a Pseg
-//    from 300 to 3000 Hz.
+// 20. Xenakis: sixty partials from a Gaussian distribution whose centre rises from
+//    300 to 3000 Hz over fifteen seconds, with XLine.
 
 
 
 
-// 21. Koenig: a tendency mask on the \cutoff of \sub.
+// 21. Koenig: a tendency mask on the cutoff of a saw through RLPF, with TExpRand and
+//    two XLines.
 
 
 
 
-// 22. Patterns: a Pfsm that moves between \ks, \fm and \band.
+// 22. Selection: Select.ar chooses between a string, an FM sound and a noise band,
+//    with an index from TIRand on every tick.
 
 
 
@@ -160,5 +169,6 @@
 
 
 
-// 28. A piece of one minute with Pspawner in which each section uses another
-//    synthesis method, and every parameter comes from a pattern.
+// 28. A piece of one minute in one function in which each section uses another
+//    synthesis method, and every parameter comes from Line, LFNoise1, TRand or
+//    TExpRand.

@@ -58,42 +58,36 @@ Risset described digital synthesis as the possibility to *compose the sound itse
 
 Every method in this class is a small algorithm that turns a few numbers into a spectrum: a **list of partials**, a **filter** setting, a **ratio** and an **index**.
 
-The question followed through the class is what those numbers are, and what changes when a **process** supplies them instead of a hand. The answers come from the earlier classes: formulas, distributions, selection principles and patterns.
+The question followed through the class is what those numbers are, and what changes when a **process** supplies them instead of a hand. The answers come from the earlier classes: formulas, distributions and selection principles, here running inside the synthesis on the server.
 
 ---
 
-# Instruments
+# Functions
 
-Six instruments, one for each method. All take **freq**, **amp**, **sus** and **pan**, so a Pbind can move from one method to another by changing `\instrument`.
+Every example in this class is a function played on the server with `{ }.play`. There are no SynthDefs, events or patterns.
 
-- `\partial`: one sine with a decay. An array of frequencies is **additive synthesis**
-- `\band`: noise filtered to a band, with the width `rq`
-- `\sub`: two sawtooths through a resonant low pass filter, with `cutoff` and `rq`
-- `\ring`: a carrier multiplied by a modulator `mod`
-- `\fm`: phase modulation with `ratio` and `index`
-- `\ks`: a noise burst in a delay line, with `bright`
+Numbers that change in time come from UGens: **Line** and **XLine** for trajectories, **LFNoise1** for drift, **Impulse** and **Dust** as clocks, and **TRand** and **TExpRand** for a new random value on every tick of a clock.
 
-The SynthDefs are at the top of *Synthesis.scd*.
+A value computed in the language, such as an array of partials, is fixed when the function is evaluated. Evaluating it again gives another.
 
 ---
 
-# Instruments
+# Triggers
 
 ```supercollider
-SynthDef(\partial, { |out=0, freq=440, amp=0.1, sus=1, pan=0|
-	var env = EnvGen.kr(Env.perc(0.005, sus), doneAction: 2);
-	Out.ar(out, Pan2.ar(SinOsc.ar(freq) * env, pan, amp));
-}).add;
+// a clock, a new frequency on every tick, and a decay
+{
+	var trig = Impulse.kr(4);
+	var freq = TExpRand.kr(200, 2000, trig);
+	SinOsc.ar(freq) * Decay2.kr(trig, 0.01, 0.2) * 0.2 ! 2
+}.play
 
-SynthDef(\fm, { |out=0, freq=200, ratio=1, index=3, amp=0.1, sus=1, pan=0|
-	var env = EnvGen.kr(Env.perc(0.01, sus), doneAction: 2);
-	var sig = PMOsc.ar(freq, freq * ratio, index * env);   // the index follows the envelope
-	Out.ar(out, Pan2.ar(sig * env, pan, amp));
-}).add;
-
-// each instrument once
-Pbind(\instrument, Pseq([\partial, \band, \sub, \ring, \fm, \ks]),
-	\freq, 300, \sus, 1, \dur, 1.2).play
+// Dust ticks at random times; every tick also chooses a position
+{
+	var trig = Dust.kr(6);
+	var freq = TExpRand.kr(100, 4000, trig);
+	Pan2.ar(SinOsc.ar(freq) * Decay2.kr(trig, 0.005, 0.3), TRand.kr(-1, 1, trig), 0.2)
+}.play
 ```
 
 ---
@@ -125,17 +119,20 @@ class: light
 
 # Additive synthesis
 
-Three sines added in a function, then the same idea as an event: an array of frequencies plays one `\partial` for each, so a chord of sines is additive synthesis.
+Three sines added by hand, then an array of frequencies: one `SinOsc` for each, added by `Mix`.
 
 ```supercollider
 // three sine waves added
 { SinOsc.ar(100, 0, 0.2) + SinOsc.ar(1200, 0, 0.2) + SinOsc.ar(200, 0, 0.2) ! 2 }.play;
 
-// an array of frequencies is a chord of partials: additive synthesis from a Pbind
-(instrument: \partial, freq: [100, 200, 1200], amp: 0.1, sus: 3).play;
+// an array of frequencies makes an array of sines, and Mix adds them
+{ Mix(SinOsc.ar([100, 200, 1200])) * 0.1 ! 2 }.play;
 
-// ten partials at random frequencies
-(instrument: \partial, freq: Array.fill(10, { exprand(100, 2000) }), amp: 0.03, sus: 4).play;
+// ten partials at random frequencies, with a decay
+{
+	var env = EnvGen.kr(Env.perc(0.01, 4), doneAction: 2);
+	Mix(SinOsc.ar(Array.fill(10, { exprand(100, 2000) }))) * env * 0.03 ! 2
+}.play
 ```
 
 ---
@@ -170,7 +167,7 @@ class: light
 
 # Studie II
 
-The scale is one line. A mixture is five indices into it, chosen by two patterns.
+The scale is one line. A mixture is five indices into it: a starting degree and a spacing.
 
 ```supercollider
 // 81 frequencies from 100 Hz, each 5 ** (1/25) times the one below
@@ -180,12 +177,16 @@ The scale is one line. A mixture is five indices into it, chosen by two patterns
 ~scale.first;   // 100.0
 ~scale.last;    // 17246.62...
 
-// a mixture of five sines, spaced by one to five steps of the scale
-Pbind(\instrument, \partial,
-	\root, Pwhite(0, 50),
-	\spacing, Prand([1, 2, 3, 4, 5], inf),
-	\freq, Pfunc { |e| ~scale[e[\root] + (e[\spacing] * (0..4))] },
-	\sus, Pexprand(0.3, 3), \amp, 0.03, \dur, Pexprand(0.2, 1.5)).play
+// a mixture: five sines from one degree of the scale, spaced by one to five degrees
+~mixture = { |root = 20, spacing = 1, dur = 4|
+	{
+		var env = EnvGen.kr(Env.perc(0.01, dur), doneAction: 2);
+		Mix(SinOsc.ar(~scale[root + (spacing * (0..4))])) * env * 0.04 ! 2
+	}.play
+};
+
+~mixture.(20, 1);   // narrow
+~mixture.(20, 5);   // wide
 ```
 
 ---
@@ -218,15 +219,14 @@ class: light
 ~golden = ~f * (1.618 ** (0..7));          // powers of the golden ratio
 ~random = Array.fill(12, { exprand(110, 3000) }).sort;
 
-(instrument: \partial, freq: ~harmonic, amp: 0.1 / (1..12), sus: 3).play;
-
-// the four tables in turn
-Pbind(\instrument, \partial,
-	\freq, Pseq([~harmonic, ~stretched, ~golden, ~random]),
-	\amp, 0.02, \sus, 2.5, \dur, 3).play
-
-// Klang plays a whole table in one UGen
+// Klang plays a whole table in one UGen: frequencies, then amplitudes
 { Klang.ar(`[~stretched, 0.1 / (1..12)]) * 0.2 ! 2 }.play;
+
+// the four tables in turn, three seconds each: Select chooses one with an index from a Line
+{
+	var tables = [~harmonic, ~stretched, ~golden, ~random].collect { |t| Mix(SinOsc.ar(t)) / t.size };
+	Select.ar(Line.kr(0, 4, 12, doneAction: 2).min(3), tables) * 0.3 ! 2
+}.play
 ```
 
 ---
@@ -251,7 +251,7 @@ class: light
 
 # Risset's Bell
 
-An event with arrays for `freq`, `amp` and `sus` plays one `\partial` for each element, with the elements of every array taken together.
+Eleven sines, each with its own envelope. An array of decay times in `Env.perc` makes an array of envelopes.
 
 ```supercollider
 // four parallel lists: ratio, detuning in Hz, amplitude and decay of each partial
@@ -261,8 +261,11 @@ An event with arrays for `freq`, `amp` and `sus` plays one `\partial` for each e
 ~decays = [1, 0.9, 0.65, 0.55, 0.325, 0.35, 0.25, 0.2, 0.15, 0.1, 0.075];
 
 ~bell = { |freq = 400, dur = 8|
-	(instrument: \partial, freq: (freq * ~ratios) + ~detune,
-		amp: ~amps * 0.01, sus: ~decays * dur).play
+	{
+		var env = EnvGen.kr(Env.perc(0.005, ~decays * dur));
+		Line.kr(0, 0, dur, doneAction: 2);
+		Mix(SinOsc.ar((freq * ~ratios) + ~detune) * env * ~amps) * 0.01 ! 2
+	}.play
 };
 
 ~bell.(400);
@@ -274,15 +277,17 @@ An event with arrays for `freq`, `amp` and `sus` plays one `\partial` for each e
 
 # Risset's Bell
 
-The four lists stay the same. A pattern supplies the fundamental, the length and the time between bells.
+The four lists stay the same. Each of three voices has its own clock, and every tick strikes a bell with a new fundamental and length.
 
 ```supercollider
-Pbind(\instrument, \partial,
-	\base, Pexprand(100, 1200),
-	\freq, Pkey(\base) * ~ratios + ~detune,
-	\amp, ~amps * 0.006,
-	\sus, Pexprand(1, 10) * ~decays,
-	\dur, Pexprand(0.3, 3)).play
+{
+	Mix.fill(3, {
+		var trig = Dust.kr(0.4);
+		var freq = TExpRand.kr(100, 1200, trig);
+		var env = EnvGen.kr(Env.perc(0.005, ~decays), trig, timeScale: TExpRand.kr(1, 10, trig));
+		Pan2.ar(Mix(SinOsc.ar((freq * ~ratios) + ~detune) * env * ~amps), Rand(-1, 1), 0.006)
+	})
+}.play
 ```
 
 ---
@@ -299,17 +304,22 @@ Because synthesis specifies every partial, the border between harmony and timbre
 
 # Mutations
 
-The frequencies of the bell on 200 Hz, read three ways.
+The frequencies of the bell on 200 Hz, read three ways. Each partial starts at its own onset: apart they are a line, together a chord, and with the bell's decays a gong.
 
 ```supercollider
-~list = 200 * ~ratios + ~detune;
+~list = (200 * ~ratios) + ~detune;
 
-// the same frequencies as a line, a chord and a gong
-Pseq([
-	Pbind(\instrument, \partial, \freq, Pseq(~list), \sus, 0.6, \dur, 0.25, \amp, 0.08),
-	Pbind(\instrument, \partial, \freq, Pn(~list, 1), \sus, 4, \dur, 4, \amp, 0.02),
-	Pbind(\instrument, \partial, \freq, Pn(~list, 1), \amp, ~amps * 0.01, \sus, ~decays * 8, \dur, 8)
-]).play
+~mutation = { |onsets, decays, amp|
+	{
+		var env = EnvGen.kr(Env([0, 0, 1, 0], [onsets, 0.005, decays]));
+		Line.kr(0, 0, (onsets + decays).asArray.maxItem + 0.1, doneAction: 2);
+		Mix(SinOsc.ar(~list) * env * amp) ! 2
+	}.play
+};
+
+~mutation.((0..10) * 0.25, 0.6, 0.08);        // a line
+~mutation.(0, 4, 0.02);                       // a chord
+~mutation.(0, ~decays * 8, ~amps * 0.01);     // a gong
 ```
 
 ---
@@ -326,13 +336,17 @@ This is the stochastic thinking of the class on **Xenakis** applied inside the s
 
 ```supercollider
 // sixty partials from a Gaussian distribution around 1000 Hz
-(instrument: \partial, freq: Array.fill(60, { 1000.gauss(200) }), amp: 0.008, sus: 6).play;
+{
+	var env = EnvGen.kr(Env.perc(0.01, 6), doneAction: 2);
+	Mix(SinOsc.ar(Array.fill(60, { 1000.gauss(200) }))) * env * 0.008 ! 2
+}.play
 
-// forty partials every second, their spread narrowing over twenty seconds
-Pbind(\instrument, \partial,
-	\spread, Pseg([8, 1.01], [20], \exp),
-	\freq, Pfunc { |e| Array.fill(40, { exprand(1500 / e[\spread], 1500 * e[\spread]) }) },
-	\amp, 0.004, \sus, 3, \dur, 1).play
+// forty partials wandering inside a band around 1500 Hz that narrows over twenty seconds
+{
+	var spread = XLine.kr(8, 1.01, 20);
+	var freqs = Array.fill(40, { 1500 * (spread ** LFNoise1.kr(rrand(0.2, 1.0))) });
+	Mix(SinOsc.ar(freqs)) * 0.008 * EnvGen.kr(Env.linen(1, 18, 1), doneAction: 2) ! 2
+}.play
 ```
 
 ---
@@ -423,17 +437,25 @@ It is common to use **filters** during synthesis to shape a signal. This works b
 
 # Noise Bands
 
-Noise is the least determined spectrum, and the filter is the rule applied to it. With `\band` the centre, the width and the length of every band come from patterns.
+Noise is the least determined spectrum, and the filter is the rule applied to it. In each of four voices every tick chooses the centre, the width and the length of a band.
 
 ```supercollider
-// bands of any centre, width and length
-Pbind(\instrument, \band,
-	\freq, Pexprand(100, 8000), \rq, Pexprand(0.005, 1),
-	\sus, Pexprand(0.1, 3), \dur, 0.2).play
+{
+	Mix.fill(4, {
+		var trig = Dust.kr(1);
+		var freq = TExpRand.kr(100, 8000, trig);
+		var rq = TExpRand.kr(0.005, 1, trig);
+		var env = EnvGen.kr(Env.sine(1), trig, timeScale: TExpRand.kr(0.1, 3, trig));
+		var band = BPF.ar(WhiteNoise.ar, freq, rq) * (10000 / (freq * rq)).sqrt;   // as loud at any width
+		Pan2.ar(band * env, Rand(-1, 1), 0.05)
+	})
+}.play
 
 // one band narrowing from noise to almost a tone
-Pbind(\instrument, \band, \freq, 1200, \rq, Pseg([1, 0.002], [12], \exp),
-	\sus, 0.4, \dur, 0.25).play
+{
+	var rq = XLine.kr(1, 0.002, 12, doneAction: 2);
+	BPF.ar(WhiteNoise.ar, 1200, rq) * (10000 / (1200 * rq)).sqrt * 0.05 ! 2
+}.play
 ```
 
 ---
@@ -484,20 +506,20 @@ class: light
 
 # Subtractive Synthesis
 
-In `\sub` the cutoff falls from `cutoff` to the fundamental over the length of the sound. The patterns choose the fundamental, the starting cutoff and the resonance.
+On every tick a new fundamental, cutoff and resonance. The envelope also moves the cutoff, which falls to the fundamental as the sound fades.
 
 ```supercollider
 // a sawtooth through a resonant low pass filter whose cutoff wanders
-{ RLPF.ar(Saw.ar([100, 150], 0.5), LFNoise1.kr(0.1).range(100, 1200), 0.1) }.play;
+{ RLPF.ar(Saw.ar([97, 151], 0.2), LFNoise1.kr(0.1).range(100, 1200), 0.1) }.play;
 
-// fundamental, cutoff and resonance from patterns
-Pbind(\instrument, \sub,
-	\freq, Pexprand(40, 300), \cutoff, Pexprand(300, 8000), \rq, Pwhite(0.05, 0.8),
-	\sus, 0.6, \dur, 0.3).play
-
-// one fundamental, the cutoff walking
-Pbind(\instrument, \sub, \freq, 55, \cutoff, Pbrown(200, 6000, 400), \rq, 0.1,
-	\sus, 0.2, \dur, 0.15).play
+{
+	var trig = Impulse.kr(3);
+	var freq = TExpRand.kr(40, 300, trig);
+	var cutoff = TExpRand.kr(300, 8000, trig);
+	var env = EnvGen.kr(Env.perc(0.01, 0.6), trig);
+	var saw = Saw.ar(freq * [1, 1.007]).sum;
+	RLPF.ar(saw, freq + (env * (cutoff - freq)), TRand.kr(0.05, 0.8, trig)) * env * 0.1 ! 2
+}.play
 ```
 
 ---
@@ -538,9 +560,13 @@ The sidebands are arithmetic: a sum and a difference. Feed the modulator a compu
 // the modulator rising from 1 to 600 Hz: the sidebands move apart
 { SinOsc.ar(400) * SinOsc.ar(Line.kr(1, 600, 10)) * 0.2 ! 2 }.play;
 
-// a computed list of modulators: sidebands at 1000 minus and plus each one
-Pbind(\instrument, \ring, \freq, 1000, \mod, Pseq(Array.series(10, 50, 97), inf),
-	\sus, 0.4, \dur, 0.3).play
+// a computed list of modulators, one per tick: sidebands at 1000 minus and plus each one
+{
+	var mods = Array.series(10, 50, 97);
+	var trig = Impulse.kr(1 / 0.3);
+	var mod = Select.kr((PulseCount.kr(trig) - 1) % 10, mods);
+	SinOsc.ar(1000) * SinOsc.ar(mod) * Decay2.kr(trig, 0.01, 0.4) * 0.2 ! 2
+}.play
 ```
 
 ---
@@ -616,14 +642,18 @@ class: light
 
 # Ratio
 
-The sidebands lie at the carrier plus and minus whole multiples of the modulator. In `\fm` the modulator is `freq * ratio`, so `ratio` decides where the sidebands fall.
+The sidebands lie at the carrier plus and minus whole multiples of the modulator. With the modulator at the carrier times a **ratio**, the ratio decides where the sidebands fall.
 
 Integer ratios put them on a harmonic series. Irrational ratios such as 1.414, 2.718 or 1.618 give inharmonic, bell-like spectra.
 
 ```supercollider
-// integer ratios are harmonic, the others inharmonic
-Pbind(\instrument, \fm, \freq, 200, \ratio, Pseq([1, 2, 3, 1.414, 2.718, 1.618], inf),
-	\index, 4, \sus, 1.5, \dur, 1.5).play
+// the ratio steps through the list: integer ratios are harmonic, the others inharmonic
+{
+	var trig = Impulse.kr(1 / 1.5);
+	var ratio = Select.kr((PulseCount.kr(trig) - 1) % 6, [1, 2, 3, 1.414, 2.718, 1.618]);
+	var env = EnvGen.kr(Env.perc(0.01, 1.5), trig);
+	PMOsc.ar(200, 200 * ratio, 4 * env) * env * 0.1 ! 2
+}.play
 ```
 
 ---
@@ -640,37 +670,65 @@ class: light
 
 The amplitude of each sideband follows a **Bessel function** of the index. Raising the index spreads the energy over more sidebands, but each sideband rises and falls on the way, so a slider on the index does not behave linearly.
 
-Risset found that the brightness of a brass tone follows its loudness. Chowning made that an algorithm: the index follows the **envelope**, as it does in `\fm`.
+Risset found that the brightness of a brass tone follows its loudness. Chowning made that an algorithm: the index follows the **envelope**.
 
 ```supercollider
-// the same ratio, the index from 0 to 16
-Pbind(\instrument, \fm, \freq, 150, \ratio, 1.4, \index, Pseq([0, 1, 2, 4, 8, 16]),
-	\sus, 1.5, \dur, 1.5).play
+// the same ratio, the index stepping from 0 to 16
+{
+	var trig = Impulse.kr(1 / 1.5);
+	var index = Select.kr((PulseCount.kr(trig) - 1) % 6, [0, 1, 2, 4, 8, 16]);
+	var env = EnvGen.kr(Env.perc(0.01, 1.5), trig);
+	PMOsc.ar(150, 150 * 1.4, index * env) * env * 0.1 ! 2
+}.play
 
 // a long sound: the index follows the envelope, so it darkens as it fades
-(instrument: \fm, freq: 220, ratio: 1, index: 8, sus: 4).play
+{
+	var env = EnvGen.kr(Env.perc(0.01, 4), doneAction: 2);
+	PMOsc.ar(220, 220, 8 * env) * env * 0.1 ! 2
+}.play
 ```
 
 ---
 
 # Ratio and Index as Process
 
-Two numbers give a whole family of spectra. Driven by patterns, the ratio and the index become material of their own: a random walk, a distribution, a tendency mask.
+Two numbers give a whole family of spectra. Supplied by a process, the ratio and the index become material of their own: a drift, a distribution, a tendency mask.
 
 ```supercollider
-// both from patterns: a random walk for the ratio, an exponential range for the index
-Pbind(\instrument, \fm,
-	\freq, Pexprand(60, 1000), \ratio, Pbrown(0.5, 4.0, 0.2), \index, Pexprand(0.5, 12),
-	\sus, Pexprand(0.1, 2), \dur, 0.2).play
-
-// golden ratio frequencies and modulation, after Chowning's Stria
-Pbind(\instrument, \fm,
-	\freq, 300 * (1.618 ** Pwhite(-3, 3)), \ratio, 1.618, \index, Pwhite(1.0, 4.0),
-	\sus, Pexprand(2, 8), \dur, Pexprand(0.3, 2), \amp, 0.05).play
+// a new fundamental, index and length on every tick; the ratio drifts slowly
+{
+	var trig = Impulse.kr(5);
+	var freq = TExpRand.kr(60, 1000, trig);
+	var ratio = LFNoise1.kr(0.3).range(0.5, 4);
+	var env = EnvGen.kr(Env.perc(0.01, 1), trig, timeScale: TExpRand.kr(0.1, 2, trig));
+	PMOsc.ar(freq, freq * ratio, TExpRand.kr(0.5, 12, trig) * env) * env * 0.1 ! 2
+}.play
 
 // the index as a tendency mask that opens over twenty seconds
-Pbind(\instrument, \fm, \freq, 110, \ratio, 2.76,
-	\index, Pwhite(0, Pseg([0.1, 15], [20])), \sus, 0.3, \dur, 0.15).play
+{
+	var trig = Impulse.kr(1 / 0.15);
+	var index = TRand.kr(0, Line.kr(0.1, 15, 20), trig);
+	var env = EnvGen.kr(Env.perc(0.01, 0.3), trig);
+	PMOsc.ar(110, 110 * 2.76, index * env) * env * 0.1 ! 2
+}.play
+```
+
+---
+
+# Stria
+
+Frequencies from powers of the golden ratio and a modulator 1.618 times the carrier, after Chowning's *Stria* (1977). Four voices, each with its own clock.
+
+```supercollider
+{
+	Mix.fill(4, {
+		var trig = Dust.kr(0.5);
+		var freq = 300 * (1.618 ** TIRand.kr(-3, 3, trig));
+		var env = EnvGen.kr(Env([0, 1, 0], [1, 3], [2, -4]), trig, timeScale: TExpRand.kr(0.7, 2.5, trig));
+		var sig = PMOsc.ar(freq, freq * 1.618, TRand.kr(1, 4, trig) * env) * env;
+		Pan2.ar(sig, Rand(-1, 1), 0.05)
+	})
+}.play
 ```
 
 ---
@@ -681,7 +739,7 @@ Each method has its own **parameters**, and they are where the model shows throu
 
 David Wessel (1979) proposed arranging timbres in a **space** whose axes are perceptual, and controlling synthesis by moving through it.
 
-A method that is cheap to compute is not always easy to compose with. A pattern that supplies the parameters is one way of making the space playable.
+A method that is cheap to compute is not always easy to compose with. A process that supplies the parameters is one way of making the space playable.
 
 ---
 layout: center
@@ -714,7 +772,7 @@ A well known example is the **Karplus-Strong** method where a short noise burst 
 
 # Physical Modelling
 
-The delay time is one period of the pitch, `1 / freq`. In `\ks` the brightness of the burst is a parameter of its own.
+The delay time is one period of the pitch, `1 / freq`. The brightness of the burst is a parameter of its own, set by a low pass filter.
 
 ```supercollider
 // a noise burst through a delay line with feedback: Karplus-Strong
@@ -725,31 +783,44 @@ The delay time is one period of the pitch, `1 / freq`. In `\ks` the brightness o
 	CombL.ar(burst, delayTime, delayTime, delayDecay, add: burst) * 0.3 ! 2
 }.play
 
-(instrument: \ks, freq: 97, bright: 0.8, sus: 4, amp: 0.6).play;
-
-// strings of random length, brightness and decay
-Pbind(\instrument, \ks,
-	\freq, Pexprand(60, 1500), \bright, Pwhite(0.0, 1.0),
-	\sus, Pexprand(0.5, 4), \dur, Pexprand(0.05, 0.5)).play
+// four strings, each plucked at random times with a new length, brightness and decay
+{
+	Mix.fill(4, {
+		var trig = Dust.kr(1.5);
+		var freq = TExpRand.kr(60, 1500, trig);
+		var burst = LPF.ar(WhiteNoise.ar, TExpRand.kr(300, 16000, trig)) * EnvGen.ar(Env.perc(0, 0.01), trig);
+		var string = CombL.ar(burst, 0.05, freq.reciprocal, TExpRand.kr(0.5, 4, trig));
+		Pan2.ar(LeakDC.ar(string), Rand(-1, 1), 0.15)
+	})
+}.play
 ```
 
 ---
 
 # Combining Methods
 
-Every instrument takes the same arguments, so a form can move between methods. Here noise bands throughout, then strings, then FM, then a bell.
+One function can hold a form. Each method is multiplied by a **window**, an envelope that is open from its start time to its end: strings, then FM, then a bell.
 
 ```supercollider
-Pspawner({ |sp|
-	sp.par(Pfindur(22, Pbind(\instrument, \band, \freq, Pexprand(2000, 8000), \rq, 0.01,
-		\sus, 2, \dur, 0.5, \amp, 0.1)));
-	sp.seq(Pfindur(6, Pbind(\instrument, \ks, \freq, Pexprand(60, 400), \bright, Pwhite(0.0, 1.0),
-		\sus, 2, \dur, 0.12)));
-	sp.seq(Pfindur(6, Pbind(\instrument, \fm, \freq, Pexprand(100, 800),
-		\ratio, Pbrown(0.5, 4.0, 0.3), \index, Pexprand(1, 10), \sus, 0.3, \dur, 0.1)));
-	sp.seq(Pbind(\instrument, \partial, \freq, Pn(97 * ~ratios + ~detune, 1),
-		\amp, ~amps * 0.01, \sus, ~decays * 10, \dur, 10));
-}).play
+{
+	var window = { |start, len| EnvGen.kr(Env([0, 0, 1, 1, 0], [start, 0.05, len - 0.1, 0.05])) };
+	var trig, env, freq, strings, fm, bell;
+
+	trig = Impulse.kr(8);
+	freq = TExpRand.kr(60, 400, trig);
+	strings = CombL.ar(WhiteNoise.ar * EnvGen.ar(Env.perc(0, 0.01), trig), 0.05, freq.reciprocal, 2);
+
+	trig = Impulse.kr(10);
+	env = EnvGen.kr(Env.perc(0.01, 0.3), trig);
+	freq = TExpRand.kr(100, 800, trig);
+	fm = PMOsc.ar(freq, freq * LFNoise1.kr(1).range(0.5, 4), TExpRand.kr(1, 10, trig) * env) * env;
+
+	env = EnvGen.kr(Env([0, 0, 1, 0], [12, 0.005, ~decays * 10]));
+	bell = Mix(SinOsc.ar((97 * ~ratios) + ~detune) * env * ~amps);
+
+	Line.kr(0, 0, 23, doneAction: 2);
+	(LeakDC.ar(strings) * 0.3 * window.(0, 6)) + (fm * 0.1 * window.(6, 6)) + (bell * 0.01) ! 2
+}.play
 ```
 
 ---
@@ -766,9 +837,9 @@ Pspawner({ |sp|
 # Next Steps
 
 - Run *Synthesis.scd* from the top. It holds every example from the slides, in order
-- Write a partial table with a **formula** of your own and play it with `\partial`
+- Write a partial table with a **formula** of your own and play it with `Klang`
 - Give Risset's bell **another set of decays** and listen to how the sound fades
-- Drive the **ratio** and **index** of `\fm` with the selection principles of class 07
+- Drive the **ratio** and **index** of `PMOsc` with `TRand`, `TExpRand` and a tendency mask
 - Open the **Partial Tables** tool and copy a table you like into SuperCollider
 
 ---
@@ -784,49 +855,49 @@ Exercises
 
 Twenty-two short ones first, one method at a time, then combined with the earlier classes. Then six longer ones, numbered on from 23, of which the first five are last year's.
 
-*Exercises.scd* has all of them with space to write, and *Synthesis.scd* has the SynthDefs.
+*Exercises.scd* has all of them with space to write. Every answer is a function played with `{ }.play`.
 
 ---
 
 # Additive
 
-1. Play one event on `\partial` with the frequencies `[97, 211, 389, 1543]`.
-2. A harmonic table of 16 partials on 55 Hz, each partial's amplitude 0.1 divided by its number.
+1. Four sines with the frequencies `[97, 211, 389, 1543]`, added with `Mix`.
+2. A harmonic table of 16 partials on 55 Hz with `Klang`, each partial's amplitude 0.1 divided by its number.
 3. The same table stretched with an exponent of 1.1.
 4. Ten partials from 200 Hz, each 1.3 times the one below.
 5. Risset's bell on a fundamental of 150 Hz, fifteen seconds long.
-6. A Pbind of bells whose fundamental walks with `Pbrown` between 100 and 1000 Hz.
+6. Risset's bell struck once a second by `Impulse`, its fundamental drifting with `LFNoise1` between 100 and 1000 Hz and held by `Latch`.
 
 ---
 
 # Noise, Filters and Subtractive
 
 7. Pink noise through a band pass filter whose centre moves with `LFNoise1`.
-8. `\band` with an `\rq` that goes from 1 to 0.005 over ten seconds, with `Pseg`.
+8. White noise through `BPF` with an `rq` that goes from 1 to 0.005 over ten seconds, with `XLine`.
 9. `Klank` with five modes whose frequencies come from a formula of your own.
-10. `\sub` on a fundamental of 41 Hz with a `\cutoff` from `Pexprand(200, 10000)`.
-11. `\sub` with an `\rq` that walks with `Pbrown` between 0.05 and 1.
+10. A saw on 41 Hz through `RLPF`, with a new cutoff from `TExpRand(200, 10000)` four times a second.
+11. A saw on 82 Hz through `RLPF`, with an `rq` that drifts with `LFNoise1` between 0.05 and 1.
 
 ---
 
 # Modulation and Modelling
 
-12. Ring modulation of 700 Hz by 130 Hz. Compute the two sidebands, then play them as a `\partial` chord.
-13. `\ring` with a fixed carrier and a modulator from `Pexprand(20, 2000)`.
-14. `\fm` with a `\ratio` from `Pseq([1, 2, 3.5, 1.414])`.
-15. `\fm` with an `\index` that rises over twenty seconds, with `Pseg`.
+12. Ring modulation of 700 Hz by 130 Hz. Compute the two sidebands, then play them as two sines.
+13. A fixed carrier ring modulated by a modulator from `TExpRand(20, 2000)`, a new value on every tick of `Dust`.
+14. `PMOsc` with a ratio that steps through `[1, 2, 3.5, 1.414]`, with `PulseCount` and `Select`.
+15. `PMOsc` with an index that rises from 0 to 12 over twenty seconds, with `Line`.
 16. Compute the first five sidebands above a carrier of 200 Hz with a ratio of 1.5.
-17. `\ks` with six frequencies of your own in `Prand` and a `\bright` from `Pwhite`.
-18. `\ks` in which higher strings are shorter: `\sus` is 200 divided by `\freq`, with `Pkey`.
+17. Six Karplus-Strong strings with frequencies of your own, each plucked by its own `Dust`.
+18. A string plucked at random frequencies in which higher strings are shorter: the decay time is 200 divided by the frequency.
 
 ---
 
 # With Earlier Classes
 
-19. **Koenig**: the `\ratio` of `\fm` as a **Series** over `[1.414, 2.76, 3.1, 1.618]`.
-20. **Xenakis**: sixty partials from a Gaussian distribution whose mean follows a `Pseg` from 300 to 3000 Hz.
-21. **Koenig**: a **tendency mask** on the `\cutoff` of `\sub`.
-22. **Patterns**: a `Pfsm` that moves between `\ks`, `\fm` and `\band`.
+19. **Koenig**: the ratio of `PMOsc` as a **Series** over `[1.414, 2.76, 3.1, 1.618]`, scrambled in the language and stepped through on the server.
+20. **Xenakis**: sixty partials from a Gaussian distribution whose centre rises from 300 to 3000 Hz over fifteen seconds, with `XLine`.
+21. **Koenig**: a **tendency mask** on the cutoff of a saw through `RLPF`, with `TExpRand` and two `XLine`s.
+22. **Selection**: `Select.ar` chooses between a string, an FM sound and a noise band, with an index from `TIRand` on every tick.
 
 ---
 
@@ -842,6 +913,6 @@ Twenty-two short ones first, one method at a time, then combined with the earlie
 
 27. Create an FM sound using two carrier waves, each one being modulated by a different modulator.
 
-28. A piece of one minute with `Pspawner` in which each section uses another synthesis method, and every parameter comes from a pattern.
+28. A piece of one minute in one function in which each section uses another synthesis method, and every parameter comes from `Line`, `LFNoise1`, `TRand` or `TExpRand`.
 
 <span class="workshop">- workshop -</span>
