@@ -5,7 +5,7 @@
 ////////////////////////////////////////////////////////////////
 
 // One simple answer to each exercise, each a function played with { }.play.
-// Exercises 1 to 3 build on one table, so evaluate 1 first.
+// Exercise 3 uses the cluster from 1, so evaluate 1 first.
 
 StageLimiter.activate
 
@@ -13,33 +13,28 @@ StageLimiter.activate
 ////////////////////////// Additive ///////////////////////////
 
 (
-// 1. the partial numbers raised to the power 1.3, on 80 Hz; the amplitudes fall with the number
-~table = 80 * ((1..14) ** 1.3);
-// other formulas: 80 * (1..14), Array.geom(14, 80, 1.3), 80 * (1..14).collect(_.nthPrime)
+// 1. twenty-four sines at random frequencies
+~freqs = Array.fill(24, { exprand(100, 3000) });
 
-{ Mix(SinOsc.ar(~table) / (1..14)) * 0.08 ! 2 }.play;
+{ Mix(SinOsc.ar(~freqs)) * 0.02 ! 2 }.play;
 )
 
 
 (
-// 2. every partial its own amplitude and decay: the high partials are quieter and shorter
+// 2. eight partials, each with its own amplitude
 {
-	var n = ~table.size;
-	var amps = Array.fill(n, { rrand(0.2, 1.0) }) / (1..n);
-	var decays = Array.fill(n, { |i| 8 / (i + 1) * rrand(0.7, 1.3) });
-	var env = EnvGen.kr(Env.perc(0.005, decays));
-	Line.kr(0, 0, 11, doneAction: 2);
-	Mix(SinOsc.ar(~table) * env * amps) * 0.1 ! 2
+	var freqs = [97, 211, 389, 503, 787, 1201, 1543, 2207];
+	var amps = [0.3, 1, 0.5, 0.8, 0.2, 0.6, 0.1, 0.4];
+	Mix(SinOsc.ar(freqs) * amps) * 0.05 ! 2
 }.play
 )
 
 
 (
-// 3. every partial drifting by up to two percent around its place in the table
+// 3. every sine of the cluster drifting by up to two percent around its frequency
 {
-	var n = ~table.size;
-	var drift = LFNoise1.kr(0.2 ! n).range(0.98, 1.02);
-	Mix(SinOsc.ar(~table * drift) / (1..n)) * 0.08 ! 2
+	var drift = LFNoise1.kr(0.2 ! ~freqs.size).range(0.98, 1.02);
+	Mix(SinOsc.ar(~freqs * drift)) * 0.02 ! 2
 }.play
 )
 
@@ -55,11 +50,8 @@ StageLimiter.activate
 )
 
 
-(
-// 5. five modes from a formula: the partial numbers raised to the power 1.4
-{ Klank.ar(`[200 * ((1..5) ** 1.4), 1 / (1..5), [2, 1.5, 1, 0.7, 0.5]],
-	Impulse.ar(0.5) * 0.1) ! 2 }.play
-)
+// 5. a high pass filter whose cutoff jumps twice a second; the short lag keeps the resonance stable
+{ RHPF.ar(WhiteNoise.ar(0.1), LFNoise0.kr(2).exprange(100, 8000).lag(0.05), 0.3) ! 2 }.play;
 
 
 (
@@ -73,7 +65,7 @@ StageLimiter.activate
 )
 
 
-////////////////////////// Modulation and Modelling ///////////////////////////
+////////////////////////// Modulation ///////////////////////////
 
 // 7. the sidebands of ring modulation are the difference and the sum
 [700 - 130, 700 + 130];   // [570, 830]
@@ -96,21 +88,10 @@ StageLimiter.activate
 )
 
 
-(
-// 9. higher strings are shorter
-{
-	var trig = Dust.kr(6);
-	var freq = TExpRand.kr(60, 1200, trig);
-	var burst = WhiteNoise.ar(0.5) * EnvGen.ar(Env.perc(0, 0.01), trig);
-	LeakDC.ar(CombL.ar(burst, 0.05, freq.reciprocal, 200 / freq)) * 0.3 ! 2
-}.play
-)
-
-
 ////////////////////////// With Earlier Classes ///////////////////////////
 
 (
-// 10. a Gaussian mass of partials whose centre rises
+// 9. a Gaussian mass of partials whose centre rises
 {
 	var centre = XLine.kr(300, 3000, 15, doneAction: 2);
 	var freqs = centre * Array.fill(60, { 1.gauss(0.1) });
@@ -120,7 +101,7 @@ StageLimiter.activate
 
 
 (
-// 11. a tendency mask on the cutoff
+// 10. a tendency mask on the cutoff
 {
 	var trig = Impulse.kr(1 / 0.15);
 	var cutoff = TExpRand.kr(XLine.kr(2000, 100, 20), XLine.kr(2200, 10000, 20), trig);
@@ -131,7 +112,7 @@ StageLimiter.activate
 
 
 (
-// 12. a choice between three methods on every tick
+// 11. a choice between three methods on every tick
 {
 	var trig = Impulse.kr(5);
 	var freq = TExpRand.kr(100, 2000, trig);
@@ -148,7 +129,7 @@ StageLimiter.activate
 ////////////////////////// Longer exercises ///////////////////////////
 
 (
-// 13. three moments: white noise high passed, pink noise band passed, brown noise low passed
+// 12. three moments: white noise high passed, pink noise band passed, brown noise low passed
 {
 	var t = Line.kr(0, 3, 12, doneAction: 2);
 	var a = RHPF.ar(WhiteNoise.ar(0.1), 6000, 0.5) * (t < 1);
@@ -160,7 +141,7 @@ StageLimiter.activate
 
 
 (
-// 14. two carriers, each with its own modulator
+// 13. two carriers, each with its own modulator
 {
 	var a = SinOsc.ar(300 + SinOsc.ar(71, 0, 200), 0, 0.1);
 	var b = SinOsc.ar(470 + SinOsc.ar(1013, 0, LFNoise1.kr(0.5).range(0, 900)), 0, 0.1);
@@ -170,7 +151,7 @@ StageLimiter.activate
 
 
 (
-// 15. a minute in four sections, a different method in each
+// 14. a minute in four sections, a different method in each
 {
 	var window = { |start| EnvGen.kr(Env([0, 0, 1, 1, 0], [start, 0.5, 14, 0.5])) };
 	var trig, freq, env, partials, bands, fm, strings;

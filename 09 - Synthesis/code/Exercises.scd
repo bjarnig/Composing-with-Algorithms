@@ -4,26 +4,23 @@
 //
 ////////////////////////////////////////////////////////////////
 
-// Twelve short exercises, one method at a time and then with the earlier
+// Eleven short exercises, one method at a time and then with the earlier
 // classes, then three longer ones. Every answer is a function played with { }.play.
 
 ////////////////////////// Additive ///////////////////////////
 
-// 1. Write a partial table with a formula of your own: harmonic, stretched, a
-//    geometric series or something invented. Play it as a sum of sines.
+// 1. Create a cluster of 20 or more sine waves at random frequencies.
 
 
 
 
-// 2. Give every partial of your table its own amplitude and its own decay, as in
-//    Risset's bell, so the spectrum changes as the sound fades.
+// 2. Eight partials of your own choice, every partial with a different amplitude.
 
 
 
 
-// 3. Let the partials move: each frequency drifts slowly around its value in the
-//    table, with LFNoise1.
-
+// 3. Let the partials of the cluster move: each frequency drifts slowly around its
+//    value, with LFNoise1.
 
 
 
@@ -36,7 +33,8 @@
 
 
 
-// 5. Klank with five modes whose frequencies come from a formula of your own.
+// 5. White noise through RHPF, its cutoff jumping to a new value twice a second with
+//    LFNoise0.
 
 
 
@@ -48,7 +46,7 @@
 
 
 
-////////////////////////// Modulation and Modelling ///////////////////////////
+////////////////////////// Modulation ///////////////////////////
 
 // 7. Ring modulation of 700 Hz by 130 Hz. Compute the two sidebands, then play them as
 //    two sines and compare.
@@ -62,28 +60,21 @@
 
 
 
-// 9. Karplus-Strong strings at random frequencies in which higher strings are shorter:
-//    the decay time is 200 divided by the frequency.
-
-
-
-
-
 ////////////////////////// With Earlier Classes ///////////////////////////
 
-// 10. Xenakis: sixty partials from a Gaussian distribution whose centre rises from 300
+// 9. Xenakis: sixty partials from a Gaussian distribution whose centre rises from 300
 //    to 3000 Hz over fifteen seconds.
 
 
 
 
-// 11. Koenig: a tendency mask on the cutoff of a saw through RLPF, with TExpRand and
+// 10. Koenig: a tendency mask on the cutoff of a saw through RLPF, with TExpRand and
 //    two XLines.
 
 
 
 
-// 12. Selection: Select.ar chooses between a string, an FM sound and a noise band,
+// 11. Selection: Select.ar chooses between a string, an FM sound and a noise band,
 //    with an index from TIRand on every tick.
 
 
@@ -92,17 +83,17 @@
 
 ////////////////////////// Longer exercises ///////////////////////////
 
-// 13. Combine different moments of noise types where each is filtered in a different
+// 12. Combine different moments of noise types where each is filtered in a different
 //    way.
 
 
 
 
-// 14. Create an FM sound using two carrier waves, each one being modulated by a
+// 13. Create an FM sound using two carrier waves, each one being modulated by a
 //    different modulator.
 
 
 
 
-// 15. A piece of one minute in one function in which each section uses another
+// 14. A piece of one minute in one function in which each section uses another
 //    synthesis method, and every parameter comes from Line, LFNoise1, TRand or TExpRand.
