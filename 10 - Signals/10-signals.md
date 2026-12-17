@@ -28,11 +28,15 @@ mdc: true
 
 # Signals
 
-Last week the numbers of a synthesis method came from lines, noise and triggers. This class looks at those signals themselves: **oscillators**, **envelopes**, **noise** and **triggers**, used to shape other signals.
+Topics discussed:
 
-A shape can be drawn by hand, but it can also be computed, sorted, scrambled or generated while it plays.
-
-Every example is a function played with `{ }.play`. The last part turns one of them into a **SynthDef**.
+- **Oscillators**
+- **Envelopes**
+- **SynthDefs**
+- **Scaling** and **Rates**
+- **Multichannel** expansion
+- **Buses** and **Groups**
+- **UGens**: oscillators and filters
 
 ---
 
@@ -42,15 +46,21 @@ Every example is a function played with `{ }.play`. The last part turns one of t
 // plot 0.1 seconds of a sine wave
 { SinOsc.ar(100) }.plot(0.1);
 
+// plot a numerical dataset
+[5, 10, 100, 50, 60].plot;
+
 // plot an envelope
 Env([0, 1, 0], [1, 1], [-10, 2]).plot;
 
-// scope a signal while it plays
-{ SinOsc.ar([240, 142], 0, 0.2) + Saw.ar([30, 40], 0.1) }.scope;
+// scope a sine wave
+{ SinOsc.ar(50) }.scope;
 
-// the frequency spectrum
-FreqScope.new(800, 400);
-{ SinOsc.ar(SinOsc.kr(10).range(100, 2000)) * 0.1 ! 2 }.play;
+// scope in stereo
+{ [SinOsc.ar(240, 0, 0.2) + Saw.ar(30, 0.1), SinOsc.ar(142, 0, 0.2) + Saw.ar(40, 0.1)] }.scope;
+
+// FreqScope visualizes the frequency spectrum
+FreqScope.new(800, 800);
+{ SinOsc.ar(SinOsc.kr(10).range(100, 2000)) * 0.2 }.play;
 ```
 
 ---
@@ -83,115 +93,12 @@ class: light
 # Oscillators
 
 ```supercollider
-// four waveforms, plotted
-{ [SinOsc.ar(100), Saw.ar(100), Pulse.ar(100), LFTri.ar(100)] }.plot(0.03);
-
-// and heard, one after the other
-{
-	var which = Stepper.kr(Impulse.kr(0.5), 0, 0, 3);
-	Select.ar(which, [SinOsc.ar(100), Saw.ar(100), Pulse.ar(100), LFTri.ar(100)]) * 0.1 ! 2
-}.play;
-```
-
----
-
-# LFO
-
-An oscillator below about 20 Hz is not heard as a pitch. It is heard as a movement, and is used to control another signal. This is a **low frequency oscillator** (LFO).
-
-The `LF` oscillators (`LFSaw`, `LFPulse`, `LFTri`) are cheaper versions meant for this, and most of them can run at control rate with `.kr`.
-
----
-
-# LFO
-
-```supercollider
-// a sine on the frequency of a sine
-{ SinOsc.ar(SinOsc.kr(10, 0, 100, 400), 0, 0.2) ! 2 }.play;
-
-// a pulse on the frequency
-{ SinOsc.ar(LFPulse.kr(15, 0, 0.5, 200, 1000), 0, 0.2) ! 2 }.play;
-
-// a falling saw on the frequency
-{ SinOsc.ar(LFSaw.kr(2, 0, -100, 600), 0, 0.2) ! 2 }.play;
-
-// a triangle on the amplitude (tremolo)
-{ SinOsc.ar(440) * LFTri.kr(6).range(0, 1) * 0.2 ! 2 }.play;
-
-// a triangle on the cutoff of a filter
-{ LPF.ar(Saw.ar(100, 0.2), LFTri.kr(0.2).range(200, 2000)) ! 2 }.play;
-```
-
----
-
-# Range
-
-An LFO moves between -1 and 1. `range` and `exprange` scale it to the values a parameter needs. Frequencies usually sound better with `exprange`.
-
-```supercollider
-{ SinOsc.ar(100).range(200, 2000) }.plot;
-{ SinOsc.ar(100).exprange(200, 2000) }.plot;
-
-// the same LFO, linear and exponential
-{ SinOsc.ar(SinOsc.kr(0.2).range(100, 2000), 0, 0.1) ! 2 }.play;
-{ SinOsc.ar(SinOsc.kr(0.2).exprange(100, 2000), 0, 0.1) ! 2 }.play;
-
-// linexp maps a range of values onto an exponential one
-{ SinOsc.ar(100).range(1, 10).linexp(1, 10, 10, 100) }.plot;
-```
-
----
-
-# Rate
-
-The same shape can be read at different rates. At 0.1 Hz one pass takes ten seconds and is heard as a slow change, close to form. At 5 Hz it is a repeating gesture. At 500 Hz it is the waveform itself, so the shape becomes a timbre.
-
-It helps to decide on the time scale before choosing the generator.
-
----
-class: light
----
-
-# Rate
-
-<div class="shot"><img src="/figures/rates-000.svg" /></div>
-
----
-
-# Rate
-
-```supercollider
-~shape = Env([0, 0.5, 0, 1, 0.1, 1, 0.1, 1, 0.1, 1, 0, 0.8, 0.8, 0],
-	[1, 0.5, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 3, 1, 2] / 9.1);
-
-// 0.1 Hz: one pass in ten seconds, on the frequency
-{ SinOsc.ar(EnvGen.kr(~shape, timeScale: 10).linexp(0, 1, 200, 2000)) * 0.1 ! 2 }.play;
-
-// 5 Hz: restarted five times a second
-{ SinOsc.ar(EnvGen.kr(~shape, Impulse.kr(5), timeScale: 0.2).linexp(0, 1, 200, 2000)) * 0.1 ! 2 }.play;
-
-// 500 Hz: the shape is the waveform
-{ LeakDC.ar(EnvGen.ar(~shape, Impulse.ar(500), timeScale: 1/500)) * 0.2 ! 2 }.play;
-```
-
----
-
-# Modulation
-
-A modulator can itself be modulated. The rate of an LFO can come from another LFO, and its depth from a third. Above about 20 Hz the modulation stops being a movement and becomes part of the timbre, which is the FM from last week.
-
-```supercollider
-// the rate of the vibrato is a slower sine
-{ SinOsc.ar(400 + SinOsc.kr(SinOsc.kr(0.1).range(1, 12), 0, 30)) * 0.1 ! 2 }.play;
-
-// rate and depth from two slow noises
-{
-	var rate = LFNoise1.kr(0.2).exprange(0.5, 30), depth = LFNoise1.kr(0.3).range(0, 300);
-	SinOsc.ar(500 + SinOsc.kr(rate, 0, depth)) * 0.1 ! 2
-}.play;
-
-// the modulator goes from 1 to 200 Hz in twenty seconds
-{ SinOsc.ar(500 + SinOsc.ar(XLine.kr(1, 200, 20), 0, 300)) * 0.1 ! 2 }.play;
+{ SinOsc.ar(1000) }.plot;
+{ Pulse.ar(1000) }.plot;
+{ Impulse.ar(1000) }.plot;
+{ LFTri.ar(1000) }.plot;
+{ Saw.ar(1000) }.plot;
+{ WhiteNoise.ar }.plot;
 ```
 
 ---
@@ -205,9 +112,9 @@ Envelopes
 
 # Envelopes
 
-An envelope generator produces dynamically varying output over a specified duration. It is commonly used to vary the amplitude of an oscillator but also for controlling filters and many other synthesis parameters.
+An **envelope generator** produces dynamically varying output over a specified duration. It is commonly used to vary the amplitude of an oscillator but also for controlling filters and many other synthesis parameters.
 
-The main controls specify how the signal varies. An ADSR envelope has controls for attack, decay, sustain and release of the envelope.
+The main controls specify how the signal varies. An *ADSR* envelope has controls for **attack**, **decay**, **sustain** and **release** of the envelope.
 
 ---
 class: light
@@ -222,39 +129,36 @@ class: light
 # Envelopes
 
 ```supercollider
-// Linen for a simple fade in and out, on every trigger
-{ PinkNoise.ar(0.2) * Linen.kr(Impulse.kr(1), 0.01, 1, 0.1) ! 2 }.play;
+// Linen for a simple fade in and out
+{ PinkNoise.ar(0.5) * Linen.kr(Impulse.kr(1), 0.01, 1, 0.1) }.play;
 
 // an amplitude envelope
 {
-	var env = Env([0, 1, 0.5, 1, 0], [2, 1.5, 0.2, 0.5]);
-	SinOsc.ar([200, 201]) * EnvGen.kr(env, doneAction: 2) * 0.2
+	var env = Env([0, 1, 0.5, 1, 0], [2.01, 1.5, 0.2, 0.5]);
+	SinOsc.ar([200, 201]) * EnvGen.kr(env, doneAction: 2)
 }.play;
 
 // an envelope that loops
-{ Impulse.ar(80) * EnvGen.kr(Env([0, 0.5, 0], [1, 1]).circle) ! 2 }.play;
+{ Impulse.ar(80) * EnvGen.kr(Env([0, 0.5, 0], [1, 1]).circle) }.play;
 
-// an envelope on the cutoff of a filter
-{ RLPF.ar(Saw.ar(80, 0.2), EnvGen.kr(Env([100, 5000, 300], [0.2, 4], \exp)), 0.2) ! 2 }.play;
+// a frequency envelope
+{ SinOsc.ar(EnvGen.kr(Env([100, 200, 80], [2, 4]).circle)) * 0.1 }.play;
 ```
 
 ---
 
 # Envelopes
 
-`Env` has methods for the common shapes. `test` plays an envelope on a sine and `plot` draws it.
-
 ```supercollider
+// envelopes can be generated using methods from Env
 Env.linen(1, 2, 1).test.plot;
 Env.triangle(1, 1).test.plot;
 Env.sine(1, 1).test.plot;
+Env.cutoff(1, 1, \sine).test.plot;
 Env.perc(0.05, 1, 1).test.plot;
-Env.adsr(0.01, 0.5, 0.5, 0.1).plot;
-
-// the same levels and times with three kinds of curve
-Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], \lin).plot;
-Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], \exp).plot;
-Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], \welch).plot;
+Env.adsr(0.01, 0.5, 0.5, 0.1, 1.0, 0).plot;
+Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], \exponential).test.plot;
+Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], \welch).test.plot;
 ```
 
 ---
@@ -270,209 +174,61 @@ class: light
 # Envelopes
 
 ```supercollider
-Env([0, 1], [1], 3).plot;                                         // ascent
-Env([1, 0], [1], 3).plot;                                         // descent
-Env([1, 0, 1], [1, 1], [-2, 2]).plot;                             // parabola
-Env([0, 1, 0], [1, 1], [-3, 3]).plot;                             // inverse parabola
-Env([0, 1].wrapExtend(41), 1 ! 40, \sine).plot;                   // oscillating
-Env([0, 1, 0, 1, 0, 1, 0], [1, 3, 1, 3, 1, 3], -4).plot;          // undulation
+Env([0, 1], [1], 3).plot;                                           // ascent
+Env([1, 0], [1], 3).plot;                                           // descent
+Env([1, 0, 1], [1, 1], [-2, 2]).plot;                               // parabola
+Env([0, 1, 0], [1, 1], [-3, 3]).plot;                               // inverse parabola
+Env([0, 1].wrapExtend(41), 1 ! 40, \sine).plot;                     // oscillating
+Env([0, 1, 0, 1, 0, 1, 0], [1, 3, 1, 3, 1, 3], -4).plot;            // undulation
 Env([0, 1, 1, 0].wrapExtend(33), [0, 1, 0, 1].wrapExtend(32)).plot; // square
-Env(Array.rand(60, 0.0, 1.0), 1 ! 59).plot;                       // random
-Env((0..15).normalize.dupEach(2), [1, 0].wrapExtend(31)).plot;    // steps
+Env(Array.rand(60, 0.0, 1.0), 1 ! 59).plot;                         // random
+Env((0..15).normalize.dupEach(2), [1, 0].wrapExtend(31)).plot;      // steps
 ```
-
----
-
-# Lists
-
-An envelope is made of lists: **levels**, **times** and **curves**. These can be typed in, but they can also be computed, and changed with the same methods as any other array: `reverse`, `rotate`, `mirror`, `scramble`, `sort`.
-
-A small set of operations on one list gives a family of related shapes.
 
 ---
 class: light
 ---
 
-# Lists
+# Envelopes
 
 <div class="shot"><img src="/figures/env-operations-000.svg" /></div>
 
 ---
 
-# Lists
+# Envelopes
 
 ```supercollider
-~levels = [0, 0.5, 0, 1, 0.1, 1, 0.1, 1, 0.1, 1, 0, 0.8, 0.8, 0];
-~times = [1, 0.5, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 3, 1, 2];
+// custom array manipulations
+~levels = [0, 1, 0.3, 0.4, 0, 0.6, 0.7, 0.95, 0.2, 0.7, 0];
+~times = [0.3, 0.2, 0.6, 0.6, 0.6, 0.2, 0.8, 0.5, 0.3, 0.2];
+~curves = [-3, 3, -3, -3, -3, 3, -2, 3, -3, 3];
 
-Env(~levels, ~times).plot;                                    // composed
-Env(~levels, ~times.reverse).plot;                            // reverse times
-Env(~levels.reverse, ~times).plot;                            // reverse levels
-Env(~levels.rotate(5), ~times).plot;                          // rotate by 5
-Env(~levels.mirror, ~times ++ ~times.reverse).plot;           // mirror
-Env(~levels.scramble, ~times).plot;                           // scramble levels
-Env(~levels.copy.sort, ~times).plot;                          // sort levels (sort changes the list itself)
-Env(~levels, ~times, Array.rand(13, -6, 6)).plot;             // random curves
-Env(~levels, ~times * Array.geom(13, 0.3, 1.25)).plot;        // stretch
+Env(~levels, ~times, ~curves).test.plot;              // handmade
+Env(~levels.copy.sort, ~times, ~curves).test.plot;    // sort levels (sort changes the array itself)
+Env(~levels.scramble, ~times, ~curves).test.plot;     // scramble levels
+Env(~levels.reverse, ~times, ~curves).test.plot;      // reverse levels
+Env(~levels, ~times.reverse, ~curves).test.plot;      // reverse times
+Env(~levels.rotate(5), ~times, ~curves).test.plot;    // shift by 5
+
+// pyramid makes a longer array, so the times are made to fit
+~pyramid = [0, 1, 0.2, 0.8, 0].pyramid;
+Env(~pyramid, 1 ! (~pyramid.size - 1)).plot;
 ```
 
 ---
 
-# Lists
-
-The lists are made in the language, so they are fixed when the function is evaluated. Evaluating it again gives other ones.
+# Envelopes
 
 ```supercollider
-// ten random levels and times, played on the cutoff of a filter
-{
-	var env = Env(Array.rand(10, 100, 4000), Array.rand(9, 0.1, 2), \exp);
-	RLPF.ar(Saw.ar([60, 61], 0.2), EnvGen.kr(env, doneAction: 2), 0.1)
-}.play;
-
-// a hundred sines, each with its own envelope
-{
-	Mix.fill(100, {
-		var env = Env([0, 1, 0], [rrand(2, 20), rrand(2, 8)]);
-		SinOsc.ar(exprand(50, 12000), 0, 0.01) * EnvGen.kr(env)
-	}) ! 2
-}.play;
-```
-
----
-layout: center
-class: divider
----
-
-Noise
-
----
-
-# Noise
-
-Noise can be used as a shape too. `LFNoise0` picks a new random value at a given rate and holds it, `LFNoise1` draws straight lines between the values and `LFNoise2` curves.
-
-A **random walk** takes a small step from the last value each time, so it remembers where it was. White noise does not, and a parameter driven by it tends to sound uniform.
-
----
-class: light
----
-
-# Noise
-
-<div class="shot"><img src="/figures/noise-000.svg" /></div>
-
----
-
-# Noise
-
-```supercollider
-// three kinds of slow noise
-{ [LFNoise0.kr(10), LFNoise1.kr(10), LFNoise2.kr(10)] }.plot(1);
-
-// the same noise on the frequency of a sine
-{ SinOsc.ar(LFNoise0.kr(8).exprange(200, 2000)) * 0.1 ! 2 }.play;
-{ SinOsc.ar(LFNoise1.kr(8).exprange(200, 2000)) * 0.1 ! 2 }.play;
-{ SinOsc.ar(LFNoise2.kr(8).exprange(200, 2000)) * 0.1 ! 2 }.play;
-
-// a random walk: a step of at most 30 Hz every 50 ms
-{ SinOsc.ar(Duty.kr(0.05, 0, Dbrown(200, 2000, 30))) * 0.1 ! 2 }.play;
-
-// several noises on one sound
-{
-	var freq = LFNoise0.kr(3).exprange(100, 300), cutoff = LFNoise1.kr(0.5).exprange(500, 3000);
-	LPF.ar(Saw.ar(freq, LFNoise2.kr(2).range(0.05, 0.2)), cutoff) ! 2
-}.play;
-```
-
----
-
-# Sample and Hold
-
-`Latch` holds a value until it is triggered again. Sampling a noise with a clock gives a new random value on every tick, which is what `TRand` and `TChoose` also do.
-
-```supercollider
-// sample noise four times a second
-{ SinOsc.ar(Latch.kr(WhiteNoise.kr, Impulse.kr(4)).exprange(200, 800)) * 0.2 ! 2 }.play;
-
-// one clock, two parameters
-{
-	var trig = Impulse.kr(6);
-	SinOsc.ar(TExpRand.kr(200, 1000, trig)) * TRand.kr(0.02, 0.2, trig) ! 2
-}.play;
-
-// a choice from a list on every tick
-{ SinOsc.ar(TChoose.kr(Impulse.kr(4), [137, 211, 389, 557, 1031])) * 0.2 ! 2 }.play;
-```
-
----
-
-# Smoothing
-
-A held value jumps. `lag` and `Slew` smooth the jump so the value glides to its new place, and `Lag` can be used on any signal that moves too fast.
-
-```supercollider
-// steps, then the same steps with a lag
-{ SinOsc.ar(LFNoise0.kr(4).exprange(200, 2000)) * 0.1 ! 2 }.play;
-{ SinOsc.ar(LFNoise0.kr(4).exprange(200, 2000).lag(0.2)) * 0.1 ! 2 }.play;
-
-// Slew limits how fast the value can rise and fall, here slowly up and fast down
-{ SinOsc.ar(Slew.kr(LFNoise0.kr(2).exprange(200, 2000), 300, 6000)) * 0.1 ! 2 }.play;
-
-// the lag time itself from a slow sine
-{ SinOsc.ar(Lag.kr(LFNoise0.kr(6).exprange(200, 2000), SinOsc.kr(0.1).range(0, 0.3))) * 0.1 ! 2 }.play;
-```
-
----
-layout: center
-class: divider
----
-
-Triggers
-
----
-
-# Triggers
-
-`Impulse` and `Dust` can be used as clocks. `Impulse` ticks at a regular rate and `Dust` at random times with a given density. A trigger restarts an envelope, and `timeScale` stretches it.
-
-`Duty` reads its durations and values from **demand** UGens such as `Dseq` and `Dwhite`, so a list or a distribution can drive the timing on the server.
-
----
-
-# Triggers
-
-```supercollider
-// Dust restarts a percussive envelope; every trigger gets its own length and frequency
-{
-	var trig = Dust.kr(3);
-	var env = EnvGen.kr(Env.perc(0.01, 0.5), trig, timeScale: TExpRand.kr(0.1, 3, trig));
-	SinOsc.ar(TExpRand.kr(200, 2000, trig)) * env * 0.2 ! 2
-}.play;
-
-// Decay on a band of noise, the clock speeding up
-{ BPF.ar(WhiteNoise.ar, 3000, 0.2) * Decay.kr(Impulse.kr(XLine.kr(2, 30, 20)), 0.1) ! 2 }.play;
-
-// Duty steps through a list of durations; Dwhite gives the frequencies
-{ SinOsc.ar(Duty.kr(Dseq([0.1, 0.1, 0.4, 0.2, 0.8], inf), 0, Dwhite(200, 2000))) * 0.1 ! 2 }.play;
-```
-
----
-
-# Demand
-
-`DemandEnvGen` is an envelope whose levels and durations come from demand UGens. The shape is not stored anywhere: every segment is made when the last one ends.
-
-With `Dbrown` the levels move as a random walk. At audio rate the same idea draws a waveform segment by segment, which is close to Xenakis' **GENDYN** (class 06).
-
-```supercollider
-// levels from a random walk, durations from a uniform distribution
-{ SinOsc.ar(DemandEnvGen.kr(Dbrown(200, 2000, 150), Dwhite(0.05, 0.5))) * 0.1 ! 2 }.play;
-
-// the same at audio rate: each segment lasts 5 to 40 samples
-{
-	var dur = SampleDur.ir * Dwhite(5, 40);
-	LeakDC.ar(DemandEnvGen.ar(Dbrown(-1, 1, 0.2), dur)) * 0.1 ! 2
-}.play;
+// envelopes for each partial
+(
+200.do {
+	{
+		SinOsc.ar(rrand(50.0, 12000.0), rrand(-1, 1), 0.01)
+		* EnvGen.kr(Env([0, 1, 0], [rrand(2, 20), rrand(2, 8)]), doneAction: 2)
+	}.play
+}
+)
 ```
 
 ---
@@ -498,11 +254,21 @@ SynthDefs and audio code on the server are fixed once the SynthDef has been adde
 
 # SynthDefs
 
-The standard way of generating sounds in SuperCollider is by writing SynthDefs that result in a **synthesis graph** being created on the SuperCollider Server.
+The standard way of generating sounds in SuperCollider is by writing **SynthDefs** that result in a **synthesis graph** being created on the SuperCollider Server.
 
 A synth definition is data about **UGens** and how they're connected. This is sent in a kind of special optimized form, called 'byte code', which the server can deal with very efficiently.
 
 Once the server has a synth definition, it can very efficiently use it to make a number of synths based on it. Synths on the server are basically just things that make or process sound, or produce control signals to drive other synths.
+
+---
+
+# SynthDefs
+
+The SynthDef class encapsulates the client-side representation of a given synthesis definition. It also provides methods for creating new definitions, writing them to disk, and streaming them to a server.
+
+It is important to understand that although a single def can provide a great deal of flexibility it is nevertheless a static entity. A def's UGen graph function is evaluated only when the def is created.
+
+Statements like `while`, `do`, `collect` etc. will have no further effect at the time the def is used to create a Synth, and it is important to understand that a UGen graph function should not be designed in the same way as functions in the language. It will be evaluated once and only once.
 
 ---
 
@@ -512,67 +278,358 @@ In SuperCollider there are different ways of adding SynthDefs to the server.
 
 The default one is `.add` and in most cases this one should be used. It sends the SynthDef to the server at the moment it is called and does not create any additional file. This requires the program to always add SynthDefs before it uses them.
 
-For permanent existence on disk one could use either `.writeDefFile` or `.store`. The former only writes the definition to disk while the second one does so but additionally adds it to the server.
+For permanent existence on disk one could use either `.writeDefFile` or `.store`. The former only writes the definition to disk while the second one does so but additionally adds it to the server. In most cases `.store` should be used for persistent storage.
 
 ---
 
-# From Function to SynthDef
-
-`{ }.play` makes a SynthDef behind the scenes. Writing it ourselves gives it a name and **arguments**, so many synths can be made from it and changed while they play.
+# SynthDefs
 
 ```supercollider
-// as a function
-{ Resonz.ar(Saw.ar(100), LFNoise1.kr(2).exprange(200, 2000), 0.2) ! 2 }.play;
+SynthDef(\mySynth, {                          // name of the synth
+	|amp = 0.1, freq = 440, pan = 0|          // arguments for the synth (inputs)
+	var env, sig;                             // variables for the synth (storage boxes)
+	env = EnvGen.kr(Env.perc, doneAction: 2); // UGens that generate and modify signals
+	sig = SinOsc.ar(freq) * env;
+	sig = Pan2.ar(sig, pan, amp);
+	Out.ar(0, sig);                           // the final signal is sent to an output bus
+}).add;                                       // SynthDefs need to be added to the server
 
-// as a SynthDef with arguments
+Synth(\mySynth, [\freq, 900]);
+```
+
+---
+
+# SynthDefs
+
+```supercollider
+// using { }.play is a shortcut for creating a SynthDef and playing it
+{ Resonz.ar(Saw.ar(100), LFNoise1.kr(2).range(200, 2000), 0.2) }.play;
+
+// the usual workflow is to add the SynthDef and create multiple Synths from it
 (
-SynthDef(\sawFilter, { |freq = 100, from = 200, to = 2000, rate = 2|
-	var sig = Resonz.ar(Saw.ar(freq), LFNoise1.kr(rate).exprange(from, to), 0.2);
+SynthDef(\sawFilter, { |frequency = 50|
+	Out.ar(0, Resonz.ar(Saw.ar(frequency), LFNoise1.kr(2).range(200, 2000), 0.2) ! 2);
+}).add;
+)
+
+a = Synth(\sawFilter, [\frequency, 10]);
+a.set(\frequency, 200);
+a.free;
+```
+
+---
+
+# SynthDefs
+
+```supercollider
+// a good practice is to use envelopes to free synths using doneActions
+(
+SynthDef(\envSawFilter, { |from = 100, to = 1500, freq = 100|
+	var resfreq, sig;
+	resfreq = LFNoise1.kr(1).range(from, to);
+	sig = Saw.ar(freq);
+	sig = Resonz.ar(sig, resfreq, 0.1);
+	sig = sig * EnvGen.ar(Env(), doneAction: 2);
 	Out.ar(0, sig ! 2);
 }).add;
 )
 
-a = Synth(\sawFilter);
-b = Synth(\sawFilter, [\freq, 151, \from, 2000, \to, 6000, \rate, 10]);
-a.set(\rate, 0.2);
-a.free; b.free;
+Synth(\envSawFilter, [\to, 500]);
+
+(
+Routine({
+	32.do {
+		Synth(\envSawFilter, [\from, rrand(100, 1000), \to, rrand(1001, 2000), \freq, rrand(50, 500)]);
+		rrand(0.2, 2).wait;
+	}
+}).play
+)
 ```
 
 ---
 
-# Arguments in Time
-
-An envelope with `doneAction: 2` frees the synth when it ends. A list of **lag times** after the function makes an argument glide to every new value it is set to.
+# SynthDefs
 
 ```supercollider
+// SynthDescLib can be used to organize SynthDefs
+SynthDef(\sonology, { |freq = 200, amp = 0.1|
+	var sig = SinOsc.ar(freq) * Line.ar(1, 0, 1, doneAction: 2);
+	Out.ar(0, sig * amp ! 2)
+}).store;
+
+Synth(\sonology);
+SynthDescLib.global.synthDescs[\sonology];
+SynthDescLib.global.browse;
+
+// SynthDefs have an additional argument for lag times
 (
-SynthDef(\dust, { |density = 100, amp = 0.5|
-	var env = EnvGen.kr(Env([0, 1, 0], [10, 50]), doneAction: 2);
-	Out.ar(0, Dust.ar(density) * amp * env ! 2);
-}, [10, 2]).add;
+SynthDef(\dust, { |density = 100, amp = 0.75|
+	var env = EnvGen.ar(Env([0, 1, 0], [10, 100]), doneAction: 2);
+	Out.ar(0, Dust.ar(density) * amp * env ! 2)
+}, [10, 100]).add
 )
 
 a = Synth(\dust);
-a.set(\density, 10);     // takes ten seconds to get there
-a.set(\density, 2000);
-a.set(\amp, 0);          // fades out in two seconds
+a.set(\density, 10);
+a.set(\density, 1000);
+```
+
+---
+layout: center
+class: divider
+---
+
+Scaling
+
+---
+
+# Scaling
+
+Unit generators come in slightly different ranges. Most generate signals between -1 and 1. These are called **Bipolar** UGens while others generate signals between 0 and 1. These are called **Unipolar** UGens.
+
+Many UGens contain special arguments that are used to scale their output, `mul` and `add`. `mul` specifies a value used to multiply the signal and `add` a value that will be added to the signal.
+
+For Bipolar UGens it is easy to think of add as the **center value** of the range and mul the **deviation** above and below the center. To obtain the lowest value we use add minus mul, the highest is add plus mul.
+
+For Unipolar UGens add represents the low end of the range, mul + add the high end and mul the deviation.
+
+---
+
+# Scaling
+
+The `range` method can also be used to scale the output of a UGen where it is enough to specify the low and high limits of the destination range.
+
+Mapping from one range to another can be done using various methods such as `linlin`, `linexp`, `explin`, `expexp`.
+
+```supercollider
+{ SinOsc.ar(100, add: 1000, mul: 500) }.plot;
+{ SinOsc.ar(100).range(4000, 4500) }.plot;
+{ SinOsc.ar(100).range(1, 10).linexp(1, 10, 10, 100) }.plot;
+{ SinOsc.ar(100).range(1, 10).explin(1, 10, 10, 100) }.plot;
+
+// using envelopes for mapping allows defining custom curves
+~map = Env([0, 0.1, 0.7, 0.8, 1.0], 0.25 ! 4);
+~map.plot;
+~map.at(0.5);
 ```
 
 ---
 
-# Listening
+# Rates
 
-- **Éliane Radigue**, *Adnos I-III* (1974-80): very slow changes on a modular synthesizer, where the drift is the material
-- **Caterina Barbieri**, *Patterns of Consciousness* (2017): sequences on a modular synthesizer, slowly reshaped over long durations
+There are two rates of calculation in SuperCollider, **audio rate** and **control rate**. Audio rate is indicated with `.ar` and control rate with `.kr`.
+
+The amount of numbers calculated per second with `.kr` is much lower. With a sample rate of 44100, `.ar` generates 44100 numbers per second while `.kr` generates about 700 values per second. The `.kr` amount is the sample rate divided by the control period (64).
+
+The choice of whether to use audio or control rate depends on the application. Control rate uses less resources but some claim the slower rate causes stepwise motion and that things do not sound as well.
 
 ---
 
-# Next Steps
+# Multichannel Expansion
 
-- Run *Signals.scd* from the top. It holds every example from the slides, in order
-- **Plot** a control signal before you listen to it
-- Take one of the envelope shapes and use it on something other than amplitude
-- Replace a fixed value in one of last week's functions with `LFNoise1`, `Latch` or `DemandEnvGen`
+Using arrays for single value arguments inside UGens will cause the entire patch to be **duplicated** for each value of the array. Each resulting value will be routed to a different channel, meaning this is a very useful process for multichannel audio.
+
+Using UGens such as `Mix` and `Splay` several channels can be mixed together so that multichannel expansion can also be used expressively for mono and stereo signals.
+
+---
+
+# Multichannel Expansion
+
+```supercollider
+// Mix can be used with multichannel expansion to combine sounds
+{ Mix.new(Blip.ar(Array.series(16, 100, 10), 50, 0.04)) ! 2 }.play;
+
+// fill using a function
+(
+var times = 50, amp = 0.02;
+{
+	[
+		Mix.fill(times, { Impulse.ar(rrand(10, 1000), mul: amp) }),
+		Mix.fill(times, { Dust.ar(rrand(10, 1000), mul: amp) })
+	]
+}.play
+)
+
+// Splay works in a similar way but spreads over stereo
+(
+var times = 20;
+{
+	var sig = Formant.ar(Array.rand(times, 100, 200), Array.rand(times, 1000, 200), Array.rand(times, 400, 800));
+	Splay.ar(sig, 1, 0.2)
+}.play
+)
+```
+
+---
+layout: center
+class: divider
+---
+
+Buses & Groups
+
+---
+
+# Buses & Groups
+
+The server has 128 audio buses and 4096 control buses. A **bus** carries a signal from one synth to another.
+
+A **group** on the server is a linked list of nodes. Nodes are synths or groups.
+
+---
+class: light
+---
+
+# Group
+
+<div class="shot"><img src="/figures/group-000.svg" /></div>
+
+---
+
+# Group
+
+```supercollider
+~group = Group.new;
+~bus = Bus.audio(s, 2);
+
+// noise at the head of the group, written to the bus
+~noise = { Out.ar(~bus, PinkNoise.ar(0.5) ! 2) }.play(~group, addAction: \addToHead);
+
+// filter in the middle: read from the bus, write back to it
+~filter = {
+	ReplaceOut.ar(~bus, BPF.ar(In.ar(~bus, 2), LFNoise1.kr(1).exprange(300, 3000), 0.1, 10))
+}.play(~noise, addAction: \addAfter);
+
+// reverb at the tail, out to the speakers
+~reverb = {
+	Out.ar(0, FreeVerb.ar(In.ar(~bus, 2), 0.5, 0.9))
+}.play(~group, addAction: \addToTail);
+
+~group.free;
+```
+
+---
+layout: center
+class: divider
+---
+
+UGens
+
+---
+
+# Oscillators
+
+Sine wave variants: `SinOsc`, `FSinOsc`, `LFCub`, `LFPar`, `LFTri`.
+
+```supercollider
+SinOsc.ar(freq: 440, phase: 0, mul: 1, add: 0)  // interpolating sine wavetable oscillator
+FSinOsc.ar(freq: 440, iphase: 0, mul: 1, add: 0) // fast sine oscillator
+LFCub.ar(freq: 440, iphase: 0, mul: 1, add: 0)   // a sine like shape made of two cubic pieces
+LFPar.ar(freq: 440, iphase: 0, mul: 1, add: 0)   // parabolic oscillator
+LFTri.ar(freq: 440, iphase: 0, mul: 1, add: 0)   // triangle oscillator
+
+{ LFPar.ar(1000) }.plot;
+```
+
+---
+
+# Oscillators
+
+Saw wave variants: `Saw`, `VarSaw`, `SyncSaw`.
+
+```supercollider
+Saw.ar(freq: 440, mul: 1, add: 0)                            // band limited sawtooth
+VarSaw.ar(freq: 440, iphase: 0, width: 0.5, mul: 1, add: 0)  // variable duty saw
+SyncSaw.ar(syncFreq: 440, sawFreq: 440, mul: 1, add: 0)      // hard sync sawtooth wave
+
+{ LFSaw.ar(1000) }.plot;
+{ SyncSaw.ar(100, 1000) }.plot;
+```
+
+---
+
+# Oscillators
+
+Pulse and impulse variants: `Pulse`, `LFPulse`, `Impulse`, `Blip`, `Dust`.
+
+```supercollider
+LFPulse.ar(freq: 440, iphase: 0, width: 0.5, mul: 1, add: 0) // pulse oscillator
+Pulse.ar(freq: 440, width: 0.5, mul: 1, add: 0)              // band limited pulse wave
+Impulse.ar(freq: 440, phase: 0, mul: 1, add: 0)              // impulse oscillator
+Dust.ar(density: 0, mul: 1, add: 0)                          // random impulses
+Dust2.ar(density: 0, mul: 1, add: 0)                         // random impulses (-1 to 1)
+Blip.ar(freq: 440, numharm: 200, mul: 1, add: 0)             // band limited impulse oscillator
+
+{ LFPulse.ar(1000) }.plot;
+{ Blip.ar(1000, 20) }.plot;
+```
+
+---
+
+# Filters
+
+Low Pass, High Pass: `LPF`, `HPF`, 12 dB / octave. Band Pass, Band Cut: `BPF`, `BRF`, where `rq` is the reciprocal of the Q of the filter, or in other words: the bandwidth in Hertz = rq * freq.
+
+```supercollider
+{ LPF.ar(WhiteNoise.ar, MouseX.kr(1e2, 2e4, 1), 0.2) }.scope(1);
+{ HPF.ar(WhiteNoise.ar, MouseX.kr(1e2, 2e4, 1), 0.2) }.scope(1);
+{ LPF.ar(Saw.ar(100), MouseX.kr(1e2, 2e4, 1), 0.2) }.scope(1);
+{ HPF.ar(Saw.ar(100), MouseX.kr(1e2, 2e4, 1), 0.2) }.scope(1);
+
+{ BPF.ar(WhiteNoise.ar, MouseX.kr(1e2, 2e4, 1), 0.4, 0.4) }.scope(1);
+{ BRF.ar(WhiteNoise.ar, MouseX.kr(1e2, 2e4, 1), 0.4, 0.2) }.scope(1);
+{ BPF.ar(Saw.ar(100), MouseX.kr(1e2, 2e4, 1), 0.4, 0.4) }.scope(1);
+{ BRF.ar(Saw.ar(100), MouseX.kr(1e2, 2e4, 1), 0.4, 0.2) }.scope(1);
+```
+
+---
+
+# Filters
+
+Resonant Low Pass, High Pass: `RLPF`, `RHPF`. `Resonz` is a resonant band pass filter with uniform amplitude.
+
+```supercollider
+{ RLPF.ar(WhiteNoise.ar, MouseX.kr(1e2, 2e4, 1), 0.2, 0.2) }.scope(1);
+{ RHPF.ar(WhiteNoise.ar, MouseX.kr(1e2, 2e4, 1), 0.2, 0.2) }.scope(1);
+{ RLPF.ar(Saw.ar(100), MouseX.kr(1e2, 2e4, 1), 0.2, 0.2) }.scope(1);
+{ RHPF.ar(Saw.ar(100), MouseX.kr(1e2, 2e4, 1), 0.2, 0.2) }.scope(1);
+
+{ Resonz.ar(WhiteNoise.ar(0.5), XLine.kr(1000, 8000, 10), 0.05) }.scope(1);
+{ Resonz.ar(WhiteNoise.ar(0.5), 2000, XLine.kr(1, 0.001, 8)) }.scope(1);
+{ Resonz.ar(WhiteNoise.ar(0.5), 2000, XLine.kr(0.001, 1, 8)) }.scope(1);
+```
+
+---
+
+# Filters
+
+`Ringz` is a ringing filter. Internally it is the same as `Resonz` but the bandwidth is expressed as a ring time. `OnePole` and `OneZero` are simpler filters, 6 dB / octave.
+
+```supercollider
+{ Ringz.ar(Dust.ar(3, 0.3), 2000, 2) }.scope(1, zoom: 4);
+{ Ringz.ar(WhiteNoise.ar(0.005), XLine.kr(100, 3000, 10), 0.5) }.scope(1, zoom: 4);
+
+{ OnePole.ar(WhiteNoise.ar(0.5), MouseX.kr(-0.99, 0.99)) }.scope(1);
+{ OneZero.ar(WhiteNoise.ar(0.5), MouseX.kr(-0.49, 0.49)) }.scope(1);
+```
+
+---
+
+# Filters
+
+Nonlinear filters: `Median`, `Slew`. `Formlet` is a filter whose impulse response is similar to a FOF grain. `Klank` is a resonant filter bank.
+
+```supercollider
+// a signal with impulse noise, then after a median filter and a slew rate limiter
+{ Saw.ar(500, 0.1) + Dust2.ar(100, 0.9) }.scope(1);
+{ Median.ar(3, Saw.ar(500, 0.1) + Dust2.ar(100, 0.9)) }.scope(1);
+{ Slew.ar(Saw.ar(500, 0.1) + Dust2.ar(100, 0.9), 1000, 1000) }.scope(1);
+
+{ Formlet.ar(Impulse.ar(MouseX.kr(2, 300, 1), 0, 0.4), 800, 0.01, 0.1) }.scope(1, zoom: 4);
+
+{ Klank.ar(`[[200, 671, 1153, 1723], nil, [1, 1, 1, 1]], Impulse.ar(2, 0, 0.1)) }.play;
+{ Klank.ar(`[[200, 671, 1153, 1723], nil, [1, 1, 1, 1]], Dust.ar(8, 0.1)) }.play;
+{ Klank.ar(`[[200, 671, 1153, 1723], nil, [1, 1, 1, 1]], PinkNoise.ar(0.007)) }.play;
+```
 
 ---
 layout: center
@@ -585,44 +642,24 @@ Exercises
 
 # Exercises
 
-Eleven short ones first, then three longer ones, numbered on from 12.
+1. Create a SynthDef that has different envelopes for amplitude and frequency. The amplitude envelope should use a gate argument that makes sure it stays in the sustain mode until the gate is opened. The frequency envelope should loop between two of its points after reaching them.
 
-*Exercises.scd* has all of them with space to write. Every answer is a function played with `{ }.play`, except exercise 10.
+2. Create a SynthDef that mixes at least four UGens together using multichannel expansion where each of those is controlled with an envelope that has different settings.
 
----
+3. Create a SynthDef where one UGen modulates the frequency of another one. The amount of modulation should vary in time using an envelope.
 
-# Oscillators and Envelopes
-
-1. Plot one second of `SinOsc`, `LFSaw`, `LFPulse` and `LFTri` at 4 Hz and compare them.
-2. An LFO at 3 Hz on the frequency of a sine, between 300 and 700 Hz. Try it with three different LFOs.
-3. A tremolo whose rate goes from 1 to 20 Hz over ten seconds with `XLine`.
-4. An envelope of your own with at least six levels, on the cutoff of a saw through `RLPF`.
-5. Make the levels of an envelope with `Array.rand`, then play it reversed, sorted and scrambled.
-
----
-
-# Noise and Triggers
-
-6. The same sine controlled by `LFNoise0`, `LFNoise1` and `LFNoise2`. Then smooth the `LFNoise0` version with `lag`.
-7. `Dust` triggering a percussive envelope, with the frequency and the decay from `TExpRand` on every trigger.
-8. `Duty` with a list of durations of your own and frequencies from `Dwhite`.
-9. A sine whose frequency is sampled from noise with `Latch`, where the clock gets faster over twenty seconds.
-
----
-
-# SynthDefs and Earlier Classes
-
-10. Turn exercise 7 into a SynthDef with arguments for the density and the frequency range. Play two synths with different arguments and change one of them with `set`.
-11. **Xenakis**: `DemandEnvGen` with levels from `Dbrown` and durations from `Dwhite` on the frequency of a sine. Then play it at audio rate as the waveform itself.
+4. Create a SynthDef using multichannel expansion with at least 10 different oscillators.
 
 ---
 
 # Exercises
 
-12. Create a sound movement that starts with a sine wave and ends with a noise.
+5. Create a sound movement that starts with a sine wave and ends with a noise.
 
-13. Create a slow sound movement lasting 30 seconds or more using at least 20 sine waves.
+6. Create a cluster of sine waves (10 or more) going from low frequencies to high ones.
 
-14. Make one envelope of your own and use it at three rates: as a slow change over a minute, as a repeating gesture, and as a waveform.
+7. Create a slow sound movement lasting 30 seconds or more using at least 20 sine waves.
+
+*Exercises.scd* has all of them with space to write, and *Solutions.scd* one possible answer for each.
 
 <span class="workshop">- workshop -</span>

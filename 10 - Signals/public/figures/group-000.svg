@@ -1,0 +1,18 @@
+<!-- drawn by Course-Development/figures/cwa-signals-figs.py
+     edit there and re-run; do not hand-edit this file -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 285" width="1200" height="285" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif" fill="#141414">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#141414"/></marker></defs>
+<rect x="250.0" y="30.0" width="700.0" height="150.0" rx="6" fill="none" stroke="#141414" stroke-width="1.4"/>
+<text x="330.0" y="66.0" text-anchor="middle" font-size="15" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">Head</text>
+<text x="870.0" y="66.0" text-anchor="middle" font-size="15" fill="#555" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">Tail</text>
+<rect x="290.0" y="90.0" width="150.0" height="56.0" rx="10" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="365.0" y="125.0" text-anchor="middle" font-size="19" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">Noise</text>
+<path d="M445.0 118.0 L520.0 118.0" fill="none" stroke="#141414" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="525.0" y="90.0" width="150.0" height="56.0" rx="10" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="600.0" y="125.0" text-anchor="middle" font-size="19" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">Filter</text>
+<path d="M680.0 118.0 L755.0 118.0" fill="none" stroke="#141414" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="760.0" y="90.0" width="150.0" height="56.0" rx="10" fill="none" stroke="#141414" stroke-width="1.7"/>
+<text x="835.0" y="125.0" text-anchor="middle" font-size="19" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">Reverb</text>
+<text x="600.0" y="228.0" text-anchor="middle" font-size="18" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">A group connects nodes to each other in a specific order (head to tail)</text>
+<text x="600.0" y="262.0" text-anchor="middle" font-size="18" fill="#141414" font-family="Avenir Next, Avenir, Helvetica Neue, Helvetica, Arial, sans-serif">Nodes are synths or groups</text>
+</svg>
