@@ -200,19 +200,6 @@
 )
 
 
-// Random notes quantized to major scale
-(
-{
-	var trigger = Impulse.kr(4);
-	var scale = [0, 2, 4, 5, 7, 9, 11];  // Major scale intervals
-	var degree = TRand.kr(0, 6.99, trigger).floor;
-	var octave = TRand.kr(0, 2.99, trigger).floor;
-	var note = 48 + (octave * 12) + Select.kr(degree, scale);
-	SinOsc.ar(note.midicps, mul: 0.3)
-}.play;
-)
-
-
 
 
 // Useful help file:

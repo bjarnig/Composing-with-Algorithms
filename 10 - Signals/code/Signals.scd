@@ -4,497 +4,296 @@
 //
 ////////////////////////////////////////////////////////////////
 
-// Be careful with volume. SafetyNet can prevent harmful signals.
+// The class in slide order: oscillators, envelopes, noise and triggers used
+// to shape other signals, and at the end a SynthDef. Evaluate any block on its own.
+// Randomness.scd and SynthDefs.scd in this folder have more examples.
 
-( // Installs the SafetyNet Quark.
-Quarks.fetchDirectory(true);
-Quarks.install("SafetyNet");
-thisProcess.recompile;
-)
+s.boot;
 
 
-////////////////////////// Plotting ////////////////////////////
+////////////////////////// Plotting ///////////////////////////
 
-
-// Plot 0.1 seconds of a sinewave
+// plot 0.1 seconds of a sine wave
 { SinOsc.ar(100) }.plot(0.1);
 
-
-// Plot a numerical dataset
-[5, 10, 100, 50, 60].plot;
-
-
-// Plot an envelope
+// plot an envelope
 Env([0, 1, 0], [1, 1], [-10, 2]).plot;
 
+// scope a signal while it plays
+{ SinOsc.ar([240, 142], 0, 0.2) + Saw.ar([30, 40], 0.1) }.scope;
 
-// Scope a sine wave
-{ SinOsc.ar(50) }.scope;
+// the frequency spectrum
+FreqScope.new(800, 400);
+{ SinOsc.ar(SinOsc.kr(10).range(100, 2000)) * 0.1 ! 2 }.play;
 
 
-// Scope in stereo
+////////////////////////// Oscillators ///////////////////////////
+
+// four waveforms, plotted
+{ [SinOsc.ar(100), Saw.ar(100), Pulse.ar(100), LFTri.ar(100)] }.plot(0.03);
+
 (
+// and heard, one after the other
 {
-	[
-		SinOsc.ar(240, 0, 0.2) + Saw.ar(30, 0.1),
-		SinOsc.ar(142, 0, 0.2) + Saw.ar(40, 0.1)
-	]
-}.scope;
+	var which = Stepper.kr(Impulse.kr(0.5), 0, 0, 3);
+	Select.ar(which, [SinOsc.ar(100), Saw.ar(100), Pulse.ar(100), LFTri.ar(100)]) * 0.1 ! 2
+}.play;
 )
 
 
-// Call scope on the server
-{ Impulse.ar(15) ! 8 }.play
-s.scope
+////////////////////////// LFO ///////////////////////////
+
+// a sine on the frequency of a sine
+{ SinOsc.ar(SinOsc.kr(10, 0, 100, 400), 0, 0.2) ! 2 }.play;
+
+// a pulse on the frequency
+{ SinOsc.ar(LFPulse.kr(15, 0, 0.5, 200, 1000), 0, 0.2) ! 2 }.play;
+
+// a falling saw on the frequency
+{ SinOsc.ar(LFSaw.kr(2, 0, -100, 600), 0, 0.2) ! 2 }.play;
+
+// a triangle on the amplitude (tremolo)
+{ SinOsc.ar(440) * LFTri.kr(6).range(0, 1) * 0.2 ! 2 }.play;
+
+// a triangle on the cutoff of a filter
+{ LPF.ar(Saw.ar(100, 0.2), LFTri.kr(0.2).range(200, 2000)) ! 2 }.play;
 
 
-// FreqScope - visualize frequency spectrum
-FreqScope.new(800, 800);
+////////////////////////// Range ///////////////////////////
 
-{ SinOsc.ar(SinOsc.kr(10).range(100, 2000)) }.play
+{ SinOsc.ar(100).range(200, 2000) }.plot;
+{ SinOsc.ar(100).exprange(200, 2000) }.plot;
+
+// the same LFO, linear and exponential
+{ SinOsc.ar(SinOsc.kr(0.2).range(100, 2000), 0, 0.1) ! 2 }.play;
+{ SinOsc.ar(SinOsc.kr(0.2).exprange(100, 2000), 0, 0.1) ! 2 }.play;
+
+// linexp maps a range of values onto an exponential one
+{ SinOsc.ar(100).range(1, 10).linexp(1, 10, 10, 100) }.plot;
 
 
+////////////////////////// Rate ///////////////////////////
 
-
-/////////////////////// Envelopes ////////////////////////
-
-
-// Linen for a simple fade in and out
 (
+~shape = Env([0, 0.5, 0, 1, 0.1, 1, 0.1, 1, 0.1, 1, 0, 0.8, 0.8, 0],
+	[1, 0.5, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 3, 1, 2] / 9.1);
+)
+
+// 0.1 Hz: one pass in ten seconds, on the frequency
+{ SinOsc.ar(EnvGen.kr(~shape, timeScale: 10).linexp(0, 1, 200, 2000)) * 0.1 ! 2 }.play;
+
+// 5 Hz: restarted five times a second
+{ SinOsc.ar(EnvGen.kr(~shape, Impulse.kr(5), timeScale: 0.2).linexp(0, 1, 200, 2000)) * 0.1 ! 2 }.play;
+
+// 500 Hz: the shape is the waveform
+{ LeakDC.ar(EnvGen.ar(~shape, Impulse.ar(500), timeScale: 1/500)) * 0.2 ! 2 }.play;
+
+
+////////////////////////// Modulation ///////////////////////////
+
+// the rate of the vibrato is a slower sine
+{ SinOsc.ar(400 + SinOsc.kr(SinOsc.kr(0.1).range(1, 12), 0, 30)) * 0.1 ! 2 }.play;
+
+(
+// rate and depth from two slow noises
 {
-	PinkNoise.ar(0.5) * Linen.kr(Impulse.kr(1), 0.01, 1, 0.1)
-}.play
+	var rate = LFNoise1.kr(0.2).exprange(0.5, 30), depth = LFNoise1.kr(0.3).range(0, 300);
+	SinOsc.ar(500 + SinOsc.kr(rate, 0, depth)) * 0.1 ! 2
+}.play;
 )
 
+// the modulator goes from 1 to 200 Hz in twenty seconds
+{ SinOsc.ar(500 + SinOsc.ar(XLine.kr(1, 200, 20), 0, 300)) * 0.1 ! 2 }.play;
 
-// An amplitude envelope
+
+////////////////////////// Envelopes ///////////////////////////
+
+// Linen for a simple fade in and out, on every trigger
+{ PinkNoise.ar(0.2) * Linen.kr(Impulse.kr(1), 0.01, 1, 0.1) ! 2 }.play;
+
 (
+// an amplitude envelope
 {
-	var env = Env([0, 1, 0.5, 1, 0], [2.01, 1.5, 0.2, 0.5]);
-	SinOsc.ar([200, 201]) * EnvGen.kr(env, doneAction: 2)
-}.play
+	var env = Env([0, 1, 0.5, 1, 0], [2, 1.5, 0.2, 0.5]);
+	SinOsc.ar([200, 201]) * EnvGen.kr(env, doneAction: 2) * 0.2
+}.play;
 )
 
+// an envelope that loops
+{ Impulse.ar(80) * EnvGen.kr(Env([0, 0.5, 0], [1, 1]).circle) ! 2 }.play;
 
-// An envelope that loops
+// an envelope on the cutoff of a filter
+{ RLPF.ar(Saw.ar(80, 0.2), EnvGen.kr(Env([100, 5000, 300], [0.2, 4], \exp)), 0.2) ! 2 }.play;
+
+Env.linen(1, 2, 1).test.plot;
+Env.triangle(1, 1).test.plot;
+Env.sine(1, 1).test.plot;
+Env.perc(0.05, 1, 1).test.plot;
+Env.adsr(0.01, 0.5, 0.5, 0.1).plot;
+
+// the same levels and times with three kinds of curve
+Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], \lin).plot;
+Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], \exp).plot;
+Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], \welch).plot;
+
+Env([0, 1], [1], 3).plot;                                         // ascent
+Env([1, 0], [1], 3).plot;                                         // descent
+Env([1, 0, 1], [1, 1], [-2, 2]).plot;                             // parabola
+Env([0, 1, 0], [1, 1], [-3, 3]).plot;                             // inverse parabola
+Env([0, 1].wrapExtend(41), 1 ! 40, \sine).plot;                   // oscillating
+Env([0, 1, 0, 1, 0, 1, 0], [1, 3, 1, 3, 1, 3], -4).plot;          // undulation
+Env([0, 1, 1, 0].wrapExtend(33), [0, 1, 0, 1].wrapExtend(32)).plot; // square
+Env(Array.rand(60, 0.0, 1.0), 1 ! 59).plot;                       // random
+Env((0..15).normalize.dupEach(2), [1, 0].wrapExtend(31)).plot;    // steps
+
+
+////////////////////////// Lists ///////////////////////////
+
+~levels = [0, 0.5, 0, 1, 0.1, 1, 0.1, 1, 0.1, 1, 0, 0.8, 0.8, 0];
+~times = [1, 0.5, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 3, 1, 2];
+
+Env(~levels, ~times).plot;                                    // composed
+Env(~levels, ~times.reverse).plot;                            // reverse times
+Env(~levels.reverse, ~times).plot;                            // reverse levels
+Env(~levels.rotate(5), ~times).plot;                          // rotate by 5
+Env(~levels.mirror, ~times ++ ~times.reverse).plot;           // mirror
+Env(~levels.scramble, ~times).plot;                           // scramble levels
+Env(~levels.copy.sort, ~times).plot;                          // sort levels (sort changes the list itself)
+Env(~levels, ~times, Array.rand(13, -6, 6)).plot;             // random curves
+Env(~levels, ~times * Array.geom(13, 0.3, 1.25)).plot;        // stretch
+
 (
+// ten random levels and times, played on the cutoff of a filter
 {
-	Impulse.ar(80) * EnvGen.kr(Env([0, 0.5, 0], [1, 1]).circle, doneAction: 2);
-}.play
+	var env = Env(Array.rand(10, 100, 4000), Array.rand(9, 0.1, 2), \exp);
+	RLPF.ar(Saw.ar([60, 61], 0.2), EnvGen.kr(env, doneAction: 2), 0.1)
+}.play;
+)
+
+(
+// a hundred sines, each with its own envelope
+{
+	Mix.fill(100, {
+		var env = Env([0, 1, 0], [rrand(2, 20), rrand(2, 8)]);
+		SinOsc.ar(exprand(50, 12000), 0, 0.01) * EnvGen.kr(env)
+	}) ! 2
+}.play;
 )
 
 
-// Envelopes can be generated using methods from Env
-Env.linen(1, 2, 1).plot
+////////////////////////// Noise ///////////////////////////
 
-Env.linen(1, 2, 1).test
+// three kinds of slow noise
+{ [LFNoise0.kr(10), LFNoise1.kr(10), LFNoise2.kr(10)] }.plot(1);
 
-Env.triangle(1, 1).test.plot
+// the same noise on the frequency of a sine
+{ SinOsc.ar(LFNoise0.kr(8).exprange(200, 2000)) * 0.1 ! 2 }.play;
+{ SinOsc.ar(LFNoise1.kr(8).exprange(200, 2000)) * 0.1 ! 2 }.play;
+{ SinOsc.ar(LFNoise2.kr(8).exprange(200, 2000)) * 0.1 ! 2 }.play;
 
-Env.sine(1, 1).test.plot
+// a random walk: a step of at most 30 Hz every 50 ms
+{ SinOsc.ar(Duty.kr(0.05, 0, Dbrown(200, 2000, 30))) * 0.1 ! 2 }.play;
 
-Env.cutoff(1, 1, 'sine').test.plot
-
-Env.perc(0.05, 1, 1).test.plot
-
-Env.adsr(0.01, 0.5, 0.5, 0.1, 1.0, 0).plot
-
-Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], 'exponential').plot
-
-Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], 'exponential').test.plot
-
-Env([0.01, 1, 0.3, 0.01], [1, 0.5, 2], 'welch').test.plot
-
-
-// Custom array manipulations
-~values = [0, 1, 0.2, 0.3, 0.4, 0.1]
-~times = [0.4, 0.8, 0.6, 0.3, 0.5]
-Env(~values, ~times).test.plot
-
-~values = ~values.scramble
-~times = ~times.scramble
-Env(~values, ~times).test.plot
-
-
-// Envelopes for each partial
 (
-200.do {
-	{
-		SinOsc.ar(rrand(50.0, 12000.0), rrand(-1, 1), 0.01)
-		* EnvGen.kr(Env([0, 1, 0], [rrand(2, 20), rrand(2, 8)]))
-	}.play
-}
+// several noises on one sound
+{
+	var freq = LFNoise0.kr(3).exprange(100, 300), cutoff = LFNoise1.kr(0.5).exprange(500, 3000);
+	LPF.ar(Saw.ar(freq, LFNoise2.kr(2).range(0.05, 0.2)), cutoff) ! 2
+}.play;
 )
 
 
-// Frequency envelope
-{ SinOsc.ar(EnvGen.kr(Env([100, 200, 80], [2, 4]).circle)) * 0.1 }.play
+////////////////////////// Sample and Hold ///////////////////////////
 
+// sample noise four times a second
+{ SinOsc.ar(Latch.kr(WhiteNoise.kr, Impulse.kr(4)).exprange(200, 800)) * 0.2 ! 2 }.play;
 
-
-
-/////////////////////// SynthDefs ////////////////////////
-
-
-// Using { }.play is a shortcut for creating a SynthDef and playing it
-
-{ Resonz.ar(Saw.ar(100), LFNoise1.kr(2).range(200, 2000), 0.2) }.play
-
-
-// The usual workflow is to add the SynthDef and create multiple Synths from it
 (
-SynthDef("sawFilter", {|frequency = 50|
-	Out.ar(0, Resonz.ar(Saw.ar(frequency), LFNoise1.kr(2).range(200, 2000), 0.2) ! 4);
+// one clock, two parameters
+{
+	var trig = Impulse.kr(6);
+	SinOsc.ar(TExpRand.kr(200, 1000, trig)) * TRand.kr(0.02, 0.2, trig) ! 2
+}.play;
+)
+
+// a choice from a list on every tick
+{ SinOsc.ar(TChoose.kr(Impulse.kr(4), [137, 211, 389, 557, 1031])) * 0.2 ! 2 }.play;
+
+
+////////////////////////// Smoothing ///////////////////////////
+
+// steps, then the same steps with a lag
+{ SinOsc.ar(LFNoise0.kr(4).exprange(200, 2000)) * 0.1 ! 2 }.play;
+{ SinOsc.ar(LFNoise0.kr(4).exprange(200, 2000).lag(0.2)) * 0.1 ! 2 }.play;
+
+// Slew limits how fast the value can rise and fall, here slowly up and fast down
+{ SinOsc.ar(Slew.kr(LFNoise0.kr(2).exprange(200, 2000), 300, 6000)) * 0.1 ! 2 }.play;
+
+// the lag time itself from a slow sine
+{ SinOsc.ar(Lag.kr(LFNoise0.kr(6).exprange(200, 2000), SinOsc.kr(0.1).range(0, 0.3))) * 0.1 ! 2 }.play;
+
+
+////////////////////////// Triggers ///////////////////////////
+
+(
+// Dust restarts a percussive envelope; every trigger gets its own length and frequency
+{
+	var trig = Dust.kr(3);
+	var env = EnvGen.kr(Env.perc(0.01, 0.5), trig, timeScale: TExpRand.kr(0.1, 3, trig));
+	SinOsc.ar(TExpRand.kr(200, 2000, trig)) * env * 0.2 ! 2
+}.play;
+)
+
+// Decay on a band of noise, the clock speeding up
+{ BPF.ar(WhiteNoise.ar, 3000, 0.2) * Decay.kr(Impulse.kr(XLine.kr(2, 30, 20)), 0.1) ! 2 }.play;
+
+// Duty steps through a list of durations; Dwhite gives the frequencies
+{ SinOsc.ar(Duty.kr(Dseq([0.1, 0.1, 0.4, 0.2, 0.8], inf), 0, Dwhite(200, 2000))) * 0.1 ! 2 }.play;
+
+
+////////////////////////// Demand ///////////////////////////
+
+// levels from a random walk, durations from a uniform distribution
+{ SinOsc.ar(DemandEnvGen.kr(Dbrown(200, 2000, 150), Dwhite(0.05, 0.5))) * 0.1 ! 2 }.play;
+
+(
+// the same at audio rate: each segment lasts 5 to 40 samples
+{
+	var dur = SampleDur.ir * Dwhite(5, 40);
+	LeakDC.ar(DemandEnvGen.ar(Dbrown(-1, 1, 0.2), dur)) * 0.1 ! 2
+}.play;
+)
+
+
+////////////////////////// From Function to SynthDef ///////////////////////////
+
+// as a function
+{ Resonz.ar(Saw.ar(100), LFNoise1.kr(2).exprange(200, 2000), 0.2) ! 2 }.play;
+
+// as a SynthDef with arguments
+(
+SynthDef(\sawFilter, { |freq = 100, from = 200, to = 2000, rate = 2|
+	var sig = Resonz.ar(Saw.ar(freq), LFNoise1.kr(rate).exprange(from, to), 0.2);
+	Out.ar(0, sig ! 2);
 }).add;
 )
 
-a = Synth("sawFilter", [\frequency, 10]);
-a.set(\frequency, 200)
+a = Synth(\sawFilter);
+b = Synth(\sawFilter, [\freq, 151, \from, 2000, \to, 6000, \rate, 10]);
+a.set(\rate, 0.2);
+a.free; b.free;
 
 
-// Within a SynthDef variables and arguments can be used
-(
-SynthDef("varSawFilter", {|from = 100, to = 1500|
-	var resfreq, sig;
-	resfreq = LFNoise1.kr(1).range(from, to);
-	sig = Saw.ar(100);
-	sig = Resonz.ar(sig, resfreq, 0.1);
-	Out.ar(0, sig);
-}).add;
-)
-
-Synth("varSawFilter", [\to, 500])
-
-
-// Storing synths in variables enables changing their arguments or freeing them
-a = Synth("varSawFilter")
-a.set(\from, 1000)
-a.set(\from, rrand(100, 1000), \to, rrand(1001, 2000))
-a.free
-
-
-// A good practice is to use envelopes to free synths using doneActions
-(
-SynthDef("envSawFilter", {|from = 100, to = 1500, freq = 100|
-	var resfreq, sig;
-	resfreq = LFNoise1.kr(1).range(from, to);
-	sig = Saw.ar(freq);
-	sig = Resonz.ar(sig, resfreq, 0.1);
-	sig = sig * EnvGen.ar(Env(), doneAction: 2);
-	Out.ar(0, sig);
-}).add;
-)
-
-Synth("envSawFilter", [\to, 500])
+////////////////////////// Arguments in Time ///////////////////////////
 
 (
-Routine({
-	32.do {
-		Synth("envSawFilter", [
-			\from, rrand(100, 1000),
-			\to, rrand(1001, 2000),
-			\freq, rrand(50, 500)
-		]);
-		rrand(0.2, 2).wait;
-	}
-}).play
+SynthDef(\dust, { |density = 100, amp = 0.5|
+	var env = EnvGen.kr(Env([0, 1, 0], [10, 50]), doneAction: 2);
+	Out.ar(0, Dust.ar(density) * amp * env ! 2);
+}, [10, 2]).add;
 )
 
-
-// SynthDescLib can be used to organize SynthDefs
-(
-SynthDef(\sonology, {|freq = 200, amp = 0.1|
-	var sig = SinOsc.ar * Line.ar(1, 0, 1, doneAction: 2);
-	Out.ar(0, sig * amp ! 2)
-}).store
-)
-
-Synth(\sonology)
-
-SynthDescLib.global.synthDescs[\sonology]
-
-SynthDescLib.global.browse;
-
-
-// SynthDefs have an additional argument for lag times
-(
-SynthDef(\dust, {|density = 100, amp = 0.75|
-	var env, sig;
-	env = EnvGen.ar(Env.new([0, 1, 0], [10, 100]), doneAction: 2);
-	sig = Dust.ar(density.poll) * amp;
-	Out.ar(0, sig * env ! 2)
-}, [10, 100]).add
-)
-
-a = Synth(\dust)
-a.set(\density, 10)
-a.set(\density, 1000)
-a.set(\amp, 0.0)
-
-
-
-
-/////////////////// Multichannel Expansion //////////////////////
-
-
-// Mix can be used with multichannel expansion to combine sounds
-{ Mix.new(Blip.ar(Array.series(16, 100, 10), 50, 0.04)) ! 2 }.play
-
-
-// Fill using a function
-(
-var times = 50, amp = 0.02;
-{
-	[
-		Mix.fill(times, { Impulse.ar(rrand(10, 1000), mul: amp) }),
-		Mix.fill(times, { Dust.ar(rrand(10, 1000), mul: amp) })
-	]
-}.play
-)
-
-
-// Splay works in a similar way but spreads over stereo
-(
-var times = 20;
-{
-	Splay.ar(
-		Formant.ar(
-			Array.rand(times, 100, 200),
-			Array.rand(times, 1000, 200),
-			Array.rand(times, 400, 800)
-		),
-		1, 0.2
-	)
-}.play
-)
-
-
-// Scaling values is a common task when designing SynthDefs
-{ SinOsc.ar(100, add: 1000, mul: 500) }.plot
-
-{ SinOsc.ar(100, add: 1000, mul: 500).range(4000, 4500) }.plot
-
-{ SinOsc.ar(100).range(1, 10).linexp(1, 10, 10, 100) }.plot
-
-{ SinOsc.ar(100).range(1, 10).explin(1, 10, 10, 100) }.plot
-
-
-// Using envelopes for mapping allows defining custom curves
-(
-var env, point = 0.5, map;
-env = Env.new([0, 0.1, 0.7, 0.8, 1.0], 0.25 ! 4);
-env.plot;
-map = env.at(point);
-)
-
-
-
-
-///////////////////////// LFO Modulation ////////////////////////////////
-
-
-// Patches by D.Cottle
-
-// SinOsc LFO (sci-fi)
-(
-{
-	var lfo;
-	lfo = SinOsc.ar(freq: 10, mul: 100, add: 400);
-	SinOsc.ar(lfo, mul: 0.5)
-}.play
-)
-
-
-// Pulse LFO (phone ring)
-(
-{
-	var lfo;
-	lfo = LFPulse.ar(freq: 15, mul: 200, add: 1000);
-	SinOsc.ar(lfo, mul: 0.5)
-}.play
-)
-
-
-// Saw LFO
-(
-{
-	var lfo;
-	lfo = LFSaw.ar(freq: 2, mul: -100, add: 600);
-	SinOsc.ar(lfo, mul: 0.5)
-}.play
-)
-
-
-// Noise LFO (computer)
-(
-{
-	var lfo;
-	lfo = LFNoise0.ar(freq: [28, 27], mul: 1000, add: 2000);
-	SinOsc.ar(lfo, mul: 0.5)
-}.play
-)
-
-
-// Triangle LFO - smooth modulation
-(
-{
-	var lfo;
-	lfo = LFTri.kr(freq: 0.5, mul: 200, add: 600);
-	SinOsc.ar(lfo, mul: 0.3)
-}.play
-)
-
-
-// LFO controlling amplitude (tremolo)
-(
-{
-	var tremolo;
-	tremolo = SinOsc.kr(freq: 6).range(0, 1);
-	SinOsc.ar(440) * tremolo * 0.3
-}.play
-)
-
-
-// LFO controlling filter cutoff
-(
-{
-	var cutoff;
-	cutoff = LFTri.kr(0.2).range(200, 2000);
-	LPF.ar(Saw.ar(100, 0.5), cutoff)
-}.play
-)
-
-
-
-
-///////////////////////// Sample and Hold ////////////////////////////////
-
-
-// Latch holds a value until triggered - classic sample and hold
-(
-{
-	var trigger, held;
-	trigger = Impulse.kr(4);               // Trigger 4 times per second
-	held = Latch.kr(WhiteNoise.kr, trigger); // Sample noise at each trigger
-	SinOsc.ar(held.range(200, 800), mul: 0.3)
-}.play
-)
-
-
-// Sample and hold with LFNoise0 (built-in sample and hold)
-(
-{
-	var freq;
-	freq = LFNoise0.kr(4).range(200, 800);
-	SinOsc.ar(freq, mul: 0.3)
-}.play
-)
-
-
-// Compare LFNoise types - plot them
-{ LFNoise0.kr(10) }.plot(1);  // Step (sample and hold)
-{ LFNoise1.kr(10) }.plot(1);  // Linear interpolation
-{ LFNoise2.kr(10) }.plot(1);  // Cubic interpolation (smoothest)
-
-
-// Sample and hold with quantized values (chromatic notes)
-(
-{
-	var trigger, held, freq;
-	trigger = Impulse.kr(3);
-	held = Latch.kr(WhiteNoise.kr, trigger);
-	freq = held.range(48, 72).round(1).midicps;  // Round to semitones
-	SinOsc.ar(freq, mul: 0.3)
-}.play
-)
-
-
-// Sample and hold controlling multiple parameters
-(
-{
-	var trigger, freqHeld, ampHeld;
-	trigger = Impulse.kr(6);
-	freqHeld = Latch.kr(WhiteNoise.kr, trigger).range(200, 1000);
-	ampHeld = Latch.kr(WhiteNoise.kr, trigger).range(0.1, 0.5);
-	SinOsc.ar(freqHeld, mul: ampHeld)
-}.play
-)
-
-
-// TRand - triggered random number (another sample and hold approach)
-(
-{
-	var trigger, freq;
-	trigger = Impulse.kr(5);
-	freq = TRand.kr(300, 900, trigger);  // Random freq on each trigger
-	Saw.ar(freq, 0.2)
-}.play
-)
-
-
-// TChoose - randomly choose from an array on trigger
-(
-{
-	var trigger, freq;
-	trigger = Impulse.kr(4);
-	freq = TChoose.kr(trigger, [100, 200, 300, 400, 600, 800]);
-	SinOsc.ar(freq, mul: 0.3)
-}.play
-)
-
-
-
-
-////////////////////////// Patterns ////////////////////////////
-
-
-// Pfindur can be used to play for a fixed amount of time
-(
-var pattern, duration = 5, clock;
-clock = TempoClock.new(180/60);
-pattern = Pbind(\midinote, Pwhite(60, 80), \dur, 0.1);
-Pfindur(duration, pattern).play(clock);
-)
-
-
-// Pmono plays one instance of a synth while changing args
-(
-SynthDef(\gray, {|freq = 200, amp = 0.2|
-	var env, sig;
-	env = EnvGen.ar(Env.new([0, 1, 0], [10, 10]), doneAction: 2);
-	sig = BPF.ar(GrayNoise.ar(amp), freq);
-	Out.ar(0, sig * env ! 2)
-}).add(nil, {
-	Pmono(\gray,
-		\dur, Penv([0.01, 0.5, 0.1], [10, 10]),
-		\freq, Pwhite(200, 650, inf)
-	).play
-})
-)
-
-
-// EventStreamPlayer holds a reference to a playing pattern
-(
-SynthDef(\perc, {|freq = 1200, amp = 1.0|
-	var enva, envb, sig;
-	enva = EnvGen.ar(Env.perc, doneAction: 2);
-	envb = EnvGen.ar(Env.new([150, 80, 60], [0.2, 1]), doneAction: 2);
-	sig = SinOsc.ar(envb) * enva;
-	Out.ar(0, sig * amp ! 2)
-}).add(nil, {
-	~pattern = Pbind(
-		\instrument, \perc,
-		\dur, 0.8
-	).play
-});
-)
-
-~pattern.stop
-
-~pattern.play(TempoClock.new(140/60))
-
-~sound = { Impulse.ar(10) * 0.5 ! 2 }.play
-
-~sound.run(false)
-
-~sound.run(true)
+a = Synth(\dust);
+a.set(\density, 10);     // takes ten seconds to get there
+a.set(\density, 2000);
+a.set(\amp, 0);          // fades out in two seconds
