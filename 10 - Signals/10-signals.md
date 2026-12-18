@@ -35,7 +35,6 @@ Topics discussed:
 - **SynthDefs**
 - **Scaling** and **Rates**
 - **Multichannel** expansion
-- **Buses** and **Groups**
 - **UGens**: oscillators and filters
 
 ---
@@ -465,53 +464,6 @@ layout: center
 class: divider
 ---
 
-Buses & Groups
-
----
-
-# Buses & Groups
-
-The server has 128 audio buses and 4096 control buses. A **bus** carries a signal from one synth to another.
-
-A **group** on the server is a linked list of nodes. Nodes are synths or groups.
-
----
-class: light
----
-
-# Group
-
-<div class="shot"><img src="/figures/group-000.svg" /></div>
-
----
-
-# Group
-
-```supercollider
-~group = Group.new;
-~bus = Bus.audio(s, 2);
-
-// noise at the head of the group, written to the bus
-~noise = { Out.ar(~bus, PinkNoise.ar(0.5) ! 2) }.play(~group, addAction: \addToHead);
-
-// filter in the middle: read from the bus, write back to it
-~filter = {
-	ReplaceOut.ar(~bus, BPF.ar(In.ar(~bus, 2), LFNoise1.kr(1).exprange(300, 3000), 0.1, 10))
-}.play(~noise, addAction: \addAfter);
-
-// reverb at the tail, out to the speakers
-~reverb = {
-	Out.ar(0, FreeVerb.ar(In.ar(~bus, 2), 0.5, 0.9))
-}.play(~group, addAction: \addToTail);
-
-~group.free;
-```
-
----
-layout: center
-class: divider
----
-
 UGens
 
 ---
@@ -642,7 +594,7 @@ Exercises
 
 # Exercises
 
-1. Create a SynthDef that has different envelopes for amplitude and frequency. The amplitude envelope should use a gate argument that makes sure it stays in the sustain mode until the gate is opened. The frequency envelope should loop between two of its points after reaching them.
+1. Create a SynthDef that has different envelopes for amplitude and frequency. The amplitude envelope should use a gate argument that makes sure it stays in the sustain mode until the gate is opened.
 
 2. Create a SynthDef that mixes at least four UGens together using multichannel expansion where each of those is controlled with an envelope that has different settings.
 
@@ -654,11 +606,15 @@ Exercises
 
 # Exercises
 
-5. Create a sound movement that starts with a sine wave and ends with a noise.
+5. Create a sound where an envelope shapes the amplitude of a noise, with a short attack and a long release.
 
-6. Create a cluster of sine waves (10 or more) going from low frequencies to high ones.
+6. Create a sound where an envelope moves the cutoff frequency of a filter over 10 seconds.
 
-7. Create a slow sound movement lasting 30 seconds or more using at least 20 sine waves.
+7. Create a sound movement that starts with a sine wave and ends with a noise.
+
+8. Create a cluster of sine waves (10 or more) going from low frequencies to high ones.
+
+9. Create a slow sound movement lasting 30 seconds or more using at least 20 sine waves.
 
 *Exercises.scd* has all of them with space to write, and *Solutions.scd* one possible answer for each.
 

@@ -97,7 +97,6 @@ Env(~levels.rotate(5), ~times, ~curves).test.plot;    // shift by 5
 ~pyramid = [0, 1, 0.2, 0.8, 0].pyramid;
 Env(~pyramid, 1 ! (~pyramid.size - 1)).plot;
 
-(
 // envelopes for each partial
 (
 200.do {
@@ -106,7 +105,6 @@ Env(~pyramid, 1 ! (~pyramid.size - 1)).plot;
 		* EnvGen.kr(Env([0, 1, 0], [rrand(2, 20), rrand(2, 8)]), doneAction: 2)
 	}.play
 }
-)
 )
 
 
@@ -205,7 +203,6 @@ a.set(\density, 1000);
 // Mix can be used with multichannel expansion to combine sounds
 { Mix.new(Blip.ar(Array.series(16, 100, 10), 50, 0.04)) ! 2 }.play;
 
-(
 // fill using a function
 (
 var times = 50, amp = 0.02;
@@ -216,9 +213,7 @@ var times = 50, amp = 0.02;
 	]
 }.play
 )
-)
 
-(
 // Splay works in a similar way but spreads over stereo
 (
 var times = 20;
@@ -227,28 +222,6 @@ var times = 20;
 	Splay.ar(sig, 1, 0.2)
 }.play
 )
-)
-
-
-////////////////////////// Group ///////////////////////////
-
-~group = Group.new;
-~bus = Bus.audio(s, 2);
-
-// noise at the head of the group, written to the bus
-~noise = { Out.ar(~bus, PinkNoise.ar(0.5) ! 2) }.play(~group, addAction: \addToHead);
-
-// filter in the middle: read from the bus, write back to it
-~filter = {
-	ReplaceOut.ar(~bus, BPF.ar(In.ar(~bus, 2), LFNoise1.kr(1).exprange(300, 3000), 0.1, 10))
-}.play(~noise, addAction: \addAfter);
-
-// reverb at the tail, out to the speakers
-~reverb = {
-	Out.ar(0, FreeVerb.ar(In.ar(~bus, 2), 0.5, 0.9))
-}.play(~group, addAction: \addToTail);
-
-~group.free;
 
 
 ////////////////////////// Oscillators ///////////////////////////

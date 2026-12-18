@@ -7,14 +7,13 @@
 
 /* 1. Create a SynthDef that has different envelopes for amplitude and
 frequency. The amplitude envelope should use a gate argument that makes
-sure it stays in the sustain mode until the gate is opened. The frequency
-envelope should loop between two of its points after reaching them. */
+sure it stays in the sustain mode until the gate is opened. */
 
 (
 SynthDef(\ex1, { |gate = 1, amp = 0.2|
 	var ampEnv, freqEnv, sig;
 	ampEnv = EnvGen.kr(Env.adsr(0.1, 0.3, 0.5, 2), gate, doneAction: 2);
-	freqEnv = EnvGen.kr(Env([200, 800, 400, 600], [1, 0.5, 0.5], \exp, releaseNode: 3, loopNode: 1), gate);
+	freqEnv = EnvGen.kr(Env([200, 800, 400, 600], [1, 0.5, 0.5], \exp), gate);
 	sig = SinOsc.ar(freqEnv) * ampEnv * amp;
 	Out.ar(0, sig ! 2);
 }).add;
@@ -84,12 +83,45 @@ Synth(\ex4);
 
 
 
-/* 5. Create a sound movement that starts with a sine wave and
+/* 5. Create a sound where an envelope shapes the amplitude of a noise,
+with a short attack and a long release. */
+
+(
+SynthDef(\ex5, { |amp = 0.3|
+	var env = EnvGen.kr(Env.perc(0.01, 4), doneAction: 2);
+	Out.ar(0, PinkNoise.ar(amp) * env ! 2);
+}).add;
+)
+
+Synth(\ex5);
+
+
+
+
+/* 6. Create a sound where an envelope moves the cutoff frequency of a
+filter over 10 seconds. */
+
+(
+SynthDef(\ex6, { |amp = 0.2|
+	var freq, env, sig;
+	freq = EnvGen.kr(Env([200, 8000, 400], [6, 4], \exp));
+	env = EnvGen.kr(Env([0, 1, 1, 0], [0.5, 9, 0.5]), doneAction: 2);
+	sig = RLPF.ar(WhiteNoise.ar(amp), freq, 0.2) * env;
+	Out.ar(0, sig ! 2);
+}).add;
+)
+
+Synth(\ex6);
+
+
+
+
+/* 7. Create a sound movement that starts with a sine wave and
 ends with a noise. */
 
 (
 
-SynthDef(\ex5, {|out=0, freq=800|
+SynthDef(\ex7, {|out=0, freq=800|
 	var sine, noise, sig;
 	sine = SinOsc.ar(freq) * EnvGen.kr(Env([0, 1, 0], [4, 4]));
 	noise = PinkNoise.ar(0.5) * EnvGen.kr(Env([0, 0, 1, 0], [2, 4, 8]), doneAction:2);
@@ -99,17 +131,17 @@ SynthDef(\ex5, {|out=0, freq=800|
 
 )
 
-Synth(\ex5)
+Synth(\ex7)
 
 
 
 
-/* 6. Create a cluster of sine wave (10 or more) going from low
+/* 8. Create a cluster of sine wave (10 or more) going from low
 frequencies to high ones. */
 
 (
 
-SynthDef(\ex6, {|out=0, mul=0.01|
+SynthDef(\ex8, {|out=0, mul=0.01|
 	var highs, lows, sig;
 	lows = Mix.new(Array.fill(20, {SinOsc.ar(rrand(100, 400), mul:mul)}));
 	highs = Mix.new(Array.fill(20, {SinOsc.ar(rrand(4000, 6000), mul:mul)}));
@@ -121,17 +153,17 @@ SynthDef(\ex6, {|out=0, mul=0.01|
 
 )
 
-Synth(\ex6)
+Synth(\ex8)
 
 
 
 
-/* 7. Create a slow sound movement lasting 30 seconds or more
+/* 9. Create a slow sound movement lasting 30 seconds or more
 using at least 20 sine waves. */
 
 (
 
-SynthDef(\ex7, {|out=0, mul=0.005|
+SynthDef(\ex9, {|out=0, mul=0.005|
 	var sig, sines;
 	sines = Mix.new(Array.fill(50, {
 	SinOsc.ar(rrand(100, 4000), mul:mul) *
@@ -142,4 +174,4 @@ SynthDef(\ex7, {|out=0, mul=0.005|
 
 )
 
-Synth(\ex7)
+Synth(\ex9)

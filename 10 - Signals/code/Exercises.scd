@@ -7,8 +7,7 @@
 
 /* 1. Create a SynthDef that has different envelopes for amplitude and
 frequency. The amplitude envelope should use a gate argument that makes
-sure it stays in the sustain mode until the gate is opened. The frequency
-envelope should loop between two of its points after reaching them. */
+sure it stays in the sustain mode until the gate is opened. */
 
 
 
@@ -32,17 +31,29 @@ different oscillators. */
 
 
 
-/* 5. Create a sound movement that starts with a sine wave and ends with
+/* 5. Create a sound where an envelope shapes the amplitude of a noise,
+with a short attack and a long release. */
+
+
+
+
+/* 6. Create a sound where an envelope moves the cutoff frequency of a
+filter over 10 seconds. */
+
+
+
+
+/* 7. Create a sound movement that starts with a sine wave and ends with
 a noise. */
 
 
 
 
-/* 6. Create a cluster of sine waves (10 or more) going from low
+/* 8. Create a cluster of sine waves (10 or more) going from low
 frequencies to high ones. */
 
 
 
 
-/* 7. Create a slow sound movement lasting 30 seconds or more using at
+/* 9. Create a slow sound movement lasting 30 seconds or more using at
 least 20 sine waves. */
